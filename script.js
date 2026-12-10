@@ -6,12 +6,31 @@ document.addEventListener("DOMContentLoaded", () => {
     yearEl.textContent = new Date().getFullYear();
   }
 
+  // Access control (client-side gate for a static GitHub Pages site).
+  // IMPORTANT: This is not real security. The password and page source are visible
+  // to anyone who opens the site's files. For real protection, use a host with
+  // server-side auth (e.g. Cloudflare Access, Netlify/Vercel password protection).
+  const ACCESS = {
+    password: "ChangeMe123!", // Change this before publishing
+    // Restrict access to specific emails. Leave empty [] to allow any email with the correct password.
+    allowedEmails: [
+      // "person@example.com",
+    ],
+  };
+
   const AUTH_KEY = "wm_user";
+  const REMEMBER_DAYS = 7;
 
   function getUser() {
     try {
       const raw = localStorage.getItem(AUTH_KEY) || sessionStorage.getItem(AUTH_KEY);
-      return raw ? JSON.parse(raw) : null;
+      if (!raw) return null;
+      const user = JSON.parse(raw);
+      if (user && user.expiresAt && Date.now() > user.expiresAt) {
+        clearUser();
+        return null;
+      }
+      return user;
     } catch {
       return null;
     }
@@ -20,12 +39,25 @@ document.addEventListener("DOMContentLoaded", () => {
   function setUser(user, remember) {
     clearUser();
     const storage = remember ? localStorage : sessionStorage;
-    storage.setItem(AUTH_KEY, JSON.stringify(user));
+    const record = { ...user };
+    if (remember) {
+      record.expiresAt = Date.now() + REMEMBER_DAYS * 24 * 60 * 60 * 1000;
+    }
+    storage.setItem(AUTH_KEY, JSON.stringify(record));
   }
 
   function clearUser() {
     localStorage.removeItem(AUTH_KEY);
     sessionStorage.removeItem(AUTH_KEY);
+  }
+
+  function isAuthorized(user) {
+    if (!user || user.access !== true || !user.email) return false;
+    if (ACCESS.allowedEmails.length > 0) {
+      const allowed = ACCESS.allowedEmails.map((e) => e.toLowerCase().trim());
+      return allowed.includes(String(user.email).toLowerCase().trim());
+    }
+    return true;
   }
 
   function showMessage(el, text, type) {
@@ -34,11 +66,19 @@ document.addEventListener("DOMContentLoaded", () => {
     el.className = "form-message is-visible " + (type || "");
   }
 
-  // Header auth link (on index page)
-  const navAuthLink = document.getElementById("nav-auth-link");
+  const isLoginPage = !!document.getElementById("login-form");
   const user = getUser();
+
+  // Protect pages other than the login page.
+  if (!isLoginPage && !isAuthorized(user)) {
+    window.location.replace("./login.html");
+    return;
+  }
+
+  // Header auth link
+  const navAuthLink = document.getElementById("nav-auth-link");
   if (navAuthLink) {
-    if (user && user.email) {
+    if (isAuthorized(user)) {
       navAuthLink.textContent = "Log out";
       navAuthLink.href = "#";
       navAuthLink.addEventListener("click", (e) => {
@@ -52,14 +92,15 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // Login form handling (demo-only, client-side)
+  // Login form handling (client-side gate)
   const loginForm = document.getElementById("login-form");
   if (loginForm) {
     const messageEl = document.getElementById("login-message");
 
-    if (user && user.email) {
+    if (isAuthorized(user)) {
       showMessage(messageEl, "You are already logged in as " + user.email + ".", "success");
-      loginForm.querySelector("button[type='submit']").textContent = "Continue to dashboard";
+      const submitBtn = loginForm.querySelector("button[type='submit']");
+      if (submitBtn) submitBtn.textContent = "Continue to dashboard";
       loginForm.addEventListener("submit", (e) => {
         e.preventDefault();
         window.location.href = "./index.html";
@@ -71,6 +112,7 @@ document.addEventListener("DOMContentLoaded", () => {
       e.preventDefault();
       const email = document.getElementById("email").value.trim();
       const password = document.getElementById("password").value;
+      const remember = document.getElementById("remember").checked;
 
       if (!email || !password) {
         showMessage(messageEl, "Please enter your email and password.", "error");
@@ -80,14 +122,23 @@ document.addEventListener("DOMContentLoaded", () => {
         showMessage(messageEl, "Please enter a valid email address.", "error");
         return;
       }
+      if (password !== ACCESS.password) {
+        showMessage(messageEl, "Incorrect password.", "error");
+        return;
+      }
+      if (ACCESS.allowedEmails.length > 0) {
+        const allowed = ACCESS.allowedEmails.map((entry) => entry.toLowerCase().trim());
+        if (!allowed.includes(email.toLowerCase())) {
+          showMessage(messageEl, "This email is not authorized to access this site.", "error");
+          return;
+        }
+      }
 
-      // Demo auth: store the email locally. Replace with a real auth call.
-      const remember = document.getElementById("remember").checked;
-      setUser({ email: email, signedInAt: new Date().toISOString() }, remember);
+      setUser({ email: email, signedInAt: new Date().toISOString(), access: true }, remember);
       showMessage(messageEl, "Signed in successfully. Redirecting...", "success");
       window.setTimeout(() => {
         window.location.href = "./index.html";
-      }, 500);
+      }, 400);
     });
   }
 

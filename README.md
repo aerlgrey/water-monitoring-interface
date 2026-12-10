@@ -21,8 +21,37 @@ npx serve .
 
 Then visit `http://localhost:8000`.
 
+## Access control (GitHub Pages)
+
+This site includes a simple client-side access gate (shared password + optional allowed-email list).
+
+1. Open `script.js` and update:
+   - `ACCESS.password` — set your predefined password
+   - `ACCESS.allowedEmails` — add the specific user emails allowed to sign in (leave empty to allow any email with the correct password)
+2. Commit and push the change.
+
+**Important:** GitHub Pages is static hosting. This gate hides the dashboard in the browser, but it is **not real security** (the password and page code are visible in the site source). Do not use it for sensitive data. For real protection, use server-side access control (for example Cloudflare Access, Netlify/Vercel password protection, or a hosted app with authentication).
+
+## ThingSpeak setup (IoT data)
+
+The dashboard reads the latest values from a ThingSpeak channel.
+
+1. Create a ThingSpeak channel with fields for your metrics (for example: Field 1 = pH, Field 2 = Turbidity, Field 3 = Temperature).
+2. Open `script.js` and set:
+   - `THINGSPEAK.channelId` to your channel ID
+   - `THINGSPEAK.readApiKey` (only if the channel is private)
+   - `THINGSPEAK.fields` to match your field numbers
+3. Have your IoT device send readings to ThingSpeak (use your **Write API Key** on the device, not in this website):
+
+   ```text
+   https://api.thingspeak.com/update?api_key=YOUR_WRITE_API_KEY&field1=7.2&field2=1.4&field3=18.5
+   ```
+
+The site polls the latest feed every 30 seconds and updates the metric cards.
+
 ## Next steps
 
-- Replace the sample metric cards with real data.
-- Connect `script.js` to your data source/API.
-- Add charts, alerts, or additional pages as needed.
+- Add charts/history (ThingSpeak feeds API).
+- Add alerts/threshold indicators.
+- Add a backend if you need private multi-user access.
+
