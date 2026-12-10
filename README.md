@@ -36,7 +36,7 @@ This site includes a simple client-side access gate (shared password + optional 
 
 The dashboard reads the latest values from a ThingSpeak channel.
 
-1. Create a ThingSpeak channel with fields for your metrics (for example: Field 1 = pH, Field 2 = Turbidity, Field 3 = Temperature, Field 4 = TDS).
+1. Create a ThingSpeak channel with fields for your metrics and GPS (for example: Field 1 = pH, Field 2 = Turbidity, Field 3 = Temperature, Field 4 = TDS, Field 5 = Latitude, Field 6 = Longitude).
 2. Open `script.js` and set:
    - `THINGSPEAK.channelId` to your channel ID
    - `THINGSPEAK.readApiKey` (only if the channel is private)
@@ -44,10 +44,10 @@ The dashboard reads the latest values from a ThingSpeak channel.
 3. Have your IoT device send readings to ThingSpeak (use your **Write API Key** on the device, not in this website):
 
    ```text
-   https://api.thingspeak.com/update?api_key=YOUR_WRITE_API_KEY&field1=7.2&field2=1.4&field3=18.5&field4=320
+   https://api.thingspeak.com/update?api_key=YOUR_WRITE_API_KEY&field1=7.2&field2=1.4&field3=18.5&field4=320&field5=5.4141&field6=100.3288
    ```
 
-The site polls the latest feed every 30 seconds and updates the metric cards.
+The site polls the latest feed every 30 seconds and updates the metric cards and the map/location panel.
 
 ## Next steps
 

@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -13,6 +13,7 @@
       <a class="brand" href="./">Water Monitoring</a>
       <nav class="nav" aria-label="Primary">
         <a href="#overview">Overview</a>
+        <a href="#location">Location</a>
         <a href="#metrics">Metrics</a>
         <a href="#about">About</a>
         <a href="./login.html" id="nav-auth-link">Log in</a>
@@ -24,18 +25,45 @@
     <section class="hero" id="overview">
       <div class="container">
         <p class="eyebrow">Dashboard</p>
-        <h1>Solar Floating Buoy for Spatial Water Quality Assessment</h1>
+        <h1>Monitor water quality at a glance</h1>
         <p class="lead">
-          Design and Implementation of an ESP32 and Pixhawk 4-Integrated Solar Floating Buoy for Spatial Water Quality Assessment project.
+          A simple starting point for tracking key water metrics. Replace this content with your own data and visuals.
         </p>
-        <a class="button" href="#metrics">View metrics</a>
+        <a class="button" href="#location">View dashboard</a>
       </div>
     </section>
 
-    <section class="section" id="metrics">
+    <section class="section" id="location">
       <div class="container">
         <div class="section-header">
-          <h2>Key metrics</h2>
+          <h2>Current location</h2>
+          <p>Live GPS position of the monitoring device.</p>
+          <p id="location-status" class="muted status-line" aria-live="polite">Waiting for location data...</p>
+        </div>
+        <div class="location-grid">
+          <article class="card location-card">
+            <h3>Device position</h3>
+            <div class="location-details">
+              <p class="location-row"><span class="detail-label">Latitude</span> <span id="metric-lat" class="detail-value">--</span></p>
+              <p class="location-row"><span class="detail-label">Longitude</span> <span id="metric-lng" class="detail-value">--</span></p>
+              <p class="location-row"><span class="detail-label">Last update</span> <span id="location-updated" class="detail-value">--</span></p>
+            </div>
+            <p class="map-actions">
+              <a id="map-link" class="button button-secondary map-link-disabled" href="https://www.openstreetmap.org/" target="_blank" rel="noopener noreferrer" aria-disabled="true">Open map</a>
+            </p>
+          </article>
+          <div class="card map-card">
+            <iframe id="map-frame" title="Device location map" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+            <p id="map-placeholder" class="muted map-placeholder">Map will appear when location data is available.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="metrics">
+      <div class="container">
+        <div class="section-header">
+          <h2>Sensor metrics</h2>
           <p>Live readings from ThingSpeak.</p>
           <p id="data-status" class="muted status-line" aria-live="polite">Configure your ThingSpeak channel in <code>script.js</code> to load data.</p>
         </div>
@@ -43,7 +71,7 @@
           <article class="card">
             <h3>pH Level</h3>
             <p class="metric"><span id="metric-ph">--</span></p>
-            <p class="muted">Normal range: 6.5 – 8.5</p>
+            <p class="muted">Normal range: 6.5 - 8.5</p>
           </article>
           <article class="card">
             <h3>Turbidity</h3>
@@ -52,7 +80,7 @@
           </article>
           <article class="card">
             <h3>Temperature</h3>
-            <p class="metric"><span id="metric-temp">--</span> <span class="unit">°C</span></p>
+            <p class="metric"><span id="metric-temp">--</span> <span class="unit">&deg;C</span></p>
             <p class="muted">Current reading</p>
           </article>
           <article class="card">
@@ -64,7 +92,7 @@
       </div>
     </section>
 
-    <section class="section section-alt" id="about">
+    <section class="section" id="about">
       <div class="container">
         <h2>About Project</h2>
         <p>
