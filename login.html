@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Log in to Water Monitoring">
+  <title>Log in - Water Monitoring</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./index.html">Water Monitoring</a>
+      <nav class="nav" aria-label="Primary">
+        <a href="./index.html#overview">Overview</a>
+        <a href="./index.html#metrics">Metrics</a>
+        <a href="./login.html" aria-current="page">Log in</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="section">
+      <div class="container auth-layout">
+        <div class="card auth-card">
+          <p class="eyebrow">Account</p>
+          <h1 class="auth-title">Log in</h1>
+          <p class="muted auth-intro">Sign in to access the water monitoring dashboard. This is a demo login (no real authentication).</p>
+
+          <div id="login-message" class="form-message" role="status" aria-live="polite"></div>
+
+          <form id="login-form" class="form" novalidate>
+            <div class="field">
+              <label for="email">Email</label>
+              <input id="email" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
+            </div>
+
+            <div class="field">
+              <label for="password">Password</label>
+              <input id="password" name="password" type="password" autocomplete="current-password" required placeholder="Enter your password">
+            </div>
+
+            <div class="form-row">
+              <label class="checkbox-label">
+                <input id="remember" name="remember" type="checkbox">
+                <span>Remember me</span>
+              </label>
+            </div>
+
+            <button type="submit" class="button button-full">Log in</button>
+          </form>
+
+          <p class="muted auth-footer-note">Demo only: any email and password will sign you in locally in this browser.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>&copy; <span id="year"></span> Water Monitoring. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

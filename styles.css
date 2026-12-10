@@ -77,6 +77,11 @@ a {
   color: #0b5f8a;
 }
 
+.nav a[aria-current="page"] {
+  color: #0b5f8a;
+  font-weight: 600;
+}
+
 /* Hero */
 .hero {
   padding: 4.5rem 0 3.5rem;
@@ -186,6 +191,125 @@ a {
 .muted {
   font-size: 0.875rem;
   color: #6a8290;
+}
+
+/* Auth / forms */
+.auth-layout {
+  display: flex;
+  justify-content: center;
+  padding: 1rem 0 2rem;
+}
+
+.auth-card {
+  width: min(100%, 460px);
+}
+
+.auth-title {
+  font-size: 1.8rem;
+  margin-bottom: 0.5rem;
+  color: #1a2a33;
+}
+
+.auth-intro {
+  margin-bottom: 1.25rem;
+}
+
+.form {
+  display: grid;
+  gap: 1rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.field label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #2f4a59;
+}
+
+.field input[type="email"],
+.field input[type="password"],
+.field input[type="text"] {
+  width: 100%;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid #c7d9e4;
+  border-radius: 6px;
+  background: #fbfdff;
+  color: #1a2a33;
+}
+
+.field input:focus {
+  outline: 2px solid #b9dced;
+  outline-offset: 1px;
+  border-color: #6aaed0;
+}
+
+.form-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  color: #445f6e;
+}
+
+.button-full {
+  width: 100%;
+  border: 0;
+  cursor: pointer;
+}
+
+.button-secondary {
+  background: #e7f1f6;
+  color: #1f4f66;
+}
+
+.button-secondary:hover {
+  background: #d8e8f1;
+}
+
+.form-message {
+  display: none;
+  padding: 0.75rem 0.9rem;
+  border-radius: 6px;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+}
+
+.form-message.is-visible {
+  display: block;
+}
+
+.form-message.error {
+  background: #fdebec;
+  color: #8a2a2f;
+  border: 1px solid #f2cfd2;
+}
+
+.form-message.success {
+  background: #eaf7ef;
+  color: #1f5f3a;
+  border: 1px solid #cfe8d8;
+}
+
+.auth-footer-note {
+  margin-top: 1rem;
+  font-size: 0.82rem;
+}
+
+.user-badge {
+  color: #3d5a6a;
+  font-size: 0.9rem;
 }
 
 /* Footer */
