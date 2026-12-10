@@ -1,18 +1,20 @@
-/* Theme */
+/* Theme (dark) */
 :root {
-  --ink: #35393c;
-  --primary: #397367;
-  --ocean: #42858c;
+  color-scheme: dark;
+  --ink: #e8f2f1;
+  --primary: #63ccca;
+  --primary-strong: #397367;
+  --ocean: #8fd4d1;
   --muted-teal: #5da399;
-  --accent: #63ccca;
-  --bg: #f4f9f8;
-  --surface: #ffffff;
-  --surface-alt: #edf7f6;
-  --border: #d4e7e5;
-  --text-muted: #556568;
-  --danger-bg: #fdebec;
-  --danger-text: #8a2a2f;
-  --danger-border: #f2cfd2;
+  --accent: #42858c;
+  --bg: #1e2426;
+  --surface: #2b3234;
+  --surface-alt: #35393c;
+  --border: #455556;
+  --text-muted: #b2c8c6;
+  --danger-bg: #3a2326;
+  --danger-text: #f2b8bc;
+  --danger-border: #6a3a3f;
 }
 
 /* Base reset */
@@ -62,7 +64,7 @@ a {
 
 /* Header */
 .site-header {
-  background: var(--surface);
+  background: #242b2d;
   border-bottom: 1px solid var(--border);
   position: sticky;
   top: 0;
@@ -87,7 +89,7 @@ a {
   display: flex;
   gap: 1.25rem;
   font-size: 0.95rem;
-  color: var(--ocean);
+  color: #b7d6d4;
 }
 
 .nav a:hover {
@@ -102,7 +104,7 @@ a {
 /* Hero */
 .hero {
   padding: 4.5rem 0 3.5rem;
-  background: linear-gradient(180deg, #ddf3f1 0%, var(--bg) 100%);
+  background: linear-gradient(180deg, #2a3a3b 0%, var(--bg) 100%);
   border-bottom: 1px solid var(--border);
 }
 
@@ -111,7 +113,7 @@ a {
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--ocean);
+  color: var(--primary);
   margin-bottom: 0.75rem;
 }
 
@@ -120,7 +122,7 @@ a {
   line-height: 1.15;
   margin-bottom: 1rem;
   max-width: 700px;
-  color: var(--ink);
+  color: #f2f8f8;
 }
 
 .lead {
@@ -132,8 +134,8 @@ a {
 
 .button {
   display: inline-block;
-  background: var(--primary);
-  color: #ffffff;
+  background: var(--primary-strong);
+  color: #f3fbfa;
   padding: 0.75rem 1.25rem;
   border-radius: 6px;
   font-weight: 600;
@@ -144,7 +146,7 @@ a {
 }
 
 .button:hover {
-  background: var(--ocean);
+  background: var(--accent);
 }
 
 .button:active {
@@ -157,7 +159,7 @@ a {
 }
 
 .section-alt {
-  background: var(--surface);
+  background: #252c2e;
   border-top: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
 }
@@ -170,7 +172,7 @@ a {
 .section-alt h2 {
   font-size: 1.6rem;
   margin-bottom: 0.4rem;
-  color: var(--ink);
+  color: #f0f7f6;
 }
 
 .section-header p,
@@ -189,14 +191,15 @@ a {
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-top: 4px solid var(--accent);
+  border-top: 4px solid var(--muted-teal);
   border-radius: 10px;
   padding: 1.5rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
 }
 
 .card h3 {
   font-size: 0.95rem;
-  color: var(--ocean);
+  color: #9fd6d3;
   margin-bottom: 0.75rem;
   font-weight: 600;
 }
@@ -212,7 +215,7 @@ a {
 .unit {
   font-size: 1rem;
   font-weight: 500;
-  color: var(--muted-teal);
+  color: #9bc5c2;
 }
 
 .muted {
@@ -234,7 +237,7 @@ a {
 .auth-title {
   font-size: 1.8rem;
   margin-bottom: 0.5rem;
-  color: var(--ink);
+  color: #f0f7f6;
 }
 
 .auth-intro {
@@ -254,7 +257,7 @@ a {
 .field label {
   font-size: 0.9rem;
   font-weight: 600;
-  color: var(--ink);
+  color: #dceceb;
 }
 
 .field input[type="email"],
@@ -262,16 +265,20 @@ a {
 .field input[type="text"] {
   width: 100%;
   padding: 0.7rem 0.8rem;
-  border: 1px solid #b9d7d3;
+  border: 1px solid #567273;
   border-radius: 6px;
-  background: #fbfefd;
+  background: #1f2729;
   color: var(--ink);
 }
 
+.field input::placeholder {
+  color: #7f9a99;
+}
+
 .field input:focus {
-  outline: 2px solid rgba(99, 204, 202, 0.45);
+  outline: 2px solid rgba(99, 204, 202, 0.35);
   outline-offset: 1px;
-  border-color: var(--muted-teal);
+  border-color: var(--primary);
 }
 
 .form-row {
@@ -301,12 +308,12 @@ a {
 }
 
 .button-secondary {
-  background: var(--surface-alt);
-  color: var(--primary);
+  background: #3a4446;
+  color: #d9efee;
 }
 
 .button-secondary:hover {
-  background: #dcefee;
+  background: #465354;
 }
 
 .form-message {
@@ -328,9 +335,9 @@ a {
 }
 
 .form-message.success {
-  background: #e8f8f6;
-  color: #2f6a64;
-  border: 1px solid #bfe3de;
+  background: #233836;
+  color: #9fe0d8;
+  border: 1px solid #3f706a;
 }
 
 .auth-footer-note {
@@ -339,7 +346,7 @@ a {
 }
 
 .user-badge {
-  color: var(--ocean);
+  color: #9fd6d3;
   font-size: 0.9rem;
 }
 
@@ -348,7 +355,7 @@ a {
   padding: 2rem 0;
   font-size: 0.9rem;
   color: var(--text-muted);
-  background: #eef6f5;
+  background: #1a2021;
   border-top: 1px solid var(--border);
 }
 
