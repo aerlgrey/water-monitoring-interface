@@ -1,20 +1,20 @@
-/* Theme (dark) */
+/* Theme (dark, based on palette: #A9FBD7 #B2E4DB #B0C6CE #938BA1) */
 :root {
   color-scheme: dark;
-  --ink: #e8f2f1;
-  --primary: #63ccca;
-  --primary-strong: #397367;
-  --ocean: #8fd4d1;
-  --muted-teal: #5da399;
-  --accent: #42858c;
-  --bg: #1e2426;
-  --surface: #2b3234;
-  --surface-alt: #35393c;
-  --border: #455556;
-  --text-muted: #b2c8c6;
-  --danger-bg: #3a2326;
-  --danger-text: #f2b8bc;
-  --danger-border: #6a3a3f;
+  --ink: #eef6f4;
+  --primary: #a9fbd7;
+  --primary-strong: #7fdcb8;
+  --ocean: #b2e4db;
+  --muted-teal: #b0c6ce;
+  --accent: #938ba1;
+  --bg: #1e1c23;
+  --surface: #28262e;
+  --surface-alt: #312f38;
+  --border: #4a4653;
+  --text-muted: #b8c7cc;
+  --danger-bg: #3a252a;
+  --danger-text: #f2b8c0;
+  --danger-border: #6a3f4a;
 }
 
 /* Base reset */
@@ -64,7 +64,7 @@ a {
 
 /* Header */
 .site-header {
-  background: #242b2d;
+  background: #24222a;
   border-bottom: 1px solid var(--border);
   position: sticky;
   top: 0;
@@ -89,7 +89,7 @@ a {
   display: flex;
   gap: 1.25rem;
   font-size: 0.95rem;
-  color: #b7d6d4;
+  color: var(--muted-teal);
 }
 
 .nav a:hover {
@@ -104,7 +104,7 @@ a {
 /* Hero */
 .hero {
   padding: 4.5rem 0 3.5rem;
-  background: linear-gradient(180deg, #2a3a3b 0%, var(--bg) 100%);
+  background: linear-gradient(180deg, #2f3440 0%, var(--bg) 100%);
   border-bottom: 1px solid var(--border);
 }
 
@@ -122,7 +122,7 @@ a {
   line-height: 1.15;
   margin-bottom: 1rem;
   max-width: 700px;
-  color: #f2f8f8;
+  color: #f4faf9;
 }
 
 .lead {
@@ -134,8 +134,8 @@ a {
 
 .button {
   display: inline-block;
-  background: var(--primary-strong);
-  color: #f3fbfa;
+  background: var(--primary);
+  color: #1e1c23;
   padding: 0.75rem 1.25rem;
   border-radius: 6px;
   font-weight: 600;
@@ -146,7 +146,7 @@ a {
 }
 
 .button:hover {
-  background: var(--accent);
+  background: var(--ocean);
 }
 
 .button:active {
@@ -159,7 +159,7 @@ a {
 }
 
 .section-alt {
-  background: #252c2e;
+  background: #232128;
   border-top: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
 }
@@ -172,7 +172,7 @@ a {
 .section-alt h2 {
   font-size: 1.6rem;
   margin-bottom: 0.4rem;
-  color: #f0f7f6;
+  color: #f2f8f7;
 }
 
 .section-header p,
@@ -191,15 +191,15 @@ a {
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-top: 4px solid var(--muted-teal);
+  border-top: 4px solid var(--ocean);
   border-radius: 10px;
   padding: 1.5rem;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
 }
 
 .card h3 {
   font-size: 0.95rem;
-  color: #9fd6d3;
+  color: var(--muted-teal);
   margin-bottom: 0.75rem;
   font-weight: 600;
 }
@@ -215,7 +215,7 @@ a {
 .unit {
   font-size: 1rem;
   font-weight: 500;
-  color: #9bc5c2;
+  color: var(--ocean);
 }
 
 .muted {
@@ -230,7 +230,7 @@ a {
 .status-line code {
   font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
   font-size: 0.85em;
-  color: #cfeceb;
+  color: var(--primary);
 }
 
 /* Auth / forms */
@@ -247,7 +247,7 @@ a {
 .auth-title {
   font-size: 1.8rem;
   margin-bottom: 0.5rem;
-  color: #f0f7f6;
+  color: #f2f8f7;
 }
 
 .auth-intro {
@@ -267,7 +267,7 @@ a {
 .field label {
   font-size: 0.9rem;
   font-weight: 600;
-  color: #dceceb;
+  color: #e6efee;
 }
 
 .field input[type="email"],
@@ -275,18 +275,18 @@ a {
 .field input[type="text"] {
   width: 100%;
   padding: 0.7rem 0.8rem;
-  border: 1px solid #567273;
+  border: 1px solid #5a5666;
   border-radius: 6px;
-  background: #1f2729;
+  background: #1a1820;
   color: var(--ink);
 }
 
 .field input::placeholder {
-  color: #7f9a99;
+  color: #8f97a0;
 }
 
 .field input:focus {
-  outline: 2px solid rgba(99, 204, 202, 0.35);
+  outline: 2px solid rgba(169, 251, 215, 0.28);
   outline-offset: 1px;
   border-color: var(--primary);
 }
@@ -318,12 +318,12 @@ a {
 }
 
 .button-secondary {
-  background: #3a4446;
-  color: #d9efee;
+  background: #3a3742;
+  color: var(--ocean);
 }
 
 .button-secondary:hover {
-  background: #465354;
+  background: #4a4653;
 }
 
 .form-message {
@@ -345,9 +345,9 @@ a {
 }
 
 .form-message.success {
-  background: #233836;
-  color: #9fe0d8;
-  border: 1px solid #3f706a;
+  background: #243532;
+  color: #a9fbd7;
+  border: 1px solid #4a7a70;
 }
 
 .auth-footer-note {
@@ -356,7 +356,7 @@ a {
 }
 
 .user-badge {
-  color: #9fd6d3;
+  color: var(--muted-teal);
   font-size: 0.9rem;
 }
 
@@ -365,7 +365,7 @@ a {
   padding: 2rem 0;
   font-size: 0.9rem;
   color: var(--text-muted);
-  background: #1a2021;
+  background: #19181d;
   border-top: 1px solid var(--border);
 }
 
