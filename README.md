@@ -36,7 +36,7 @@ This site includes a simple client-side access gate (shared password + optional 
 
 The dashboard reads the latest values from a ThingSpeak channel.
 
-1. Create a ThingSpeak channel with fields for your metrics (for example: Field 1 = pH, Field 2 = Turbidity, Field 3 = Temperature, Field 4 = TDL).
+1. Create a ThingSpeak channel with fields for your metrics (for example: Field 1 = pH, Field 2 = Turbidity, Field 3 = Temperature, Field 4 = TDS).
 2. Open `script.js` and set:
    - `THINGSPEAK.channelId` to your channel ID
    - `THINGSPEAK.readApiKey` (only if the channel is private)
