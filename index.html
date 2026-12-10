@@ -36,22 +36,23 @@
       <div class="container">
         <div class="section-header">
           <h2>Key metrics</h2>
-          <p>Sample cards you can wire up to real data.</p>
+          <p>Live readings from your ThingSpeak channel.</p>
+          <p id="data-status" class="muted status-line" aria-live="polite">Configure your ThingSpeak channel in <code>script.js</code> to load data.</p>
         </div>
         <div class="grid">
           <article class="card">
             <h3>pH Level</h3>
-            <p class="metric"><span id="metric-ph">7.2</span></p>
+            <p class="metric"><span id="metric-ph">--</span></p>
             <p class="muted">Normal range: 6.5 – 8.5</p>
           </article>
           <article class="card">
             <h3>Turbidity</h3>
-            <p class="metric"><span id="metric-turbidity">1.4</span> <span class="unit">NTU</span></p>
+            <p class="metric"><span id="metric-turbidity">--</span> <span class="unit">NTU</span></p>
             <p class="muted">Lower is clearer</p>
           </article>
           <article class="card">
             <h3>Temperature</h3>
-            <p class="metric"><span id="metric-temp">18.5</span> <span class="unit">°C</span></p>
+            <p class="metric"><span id="metric-temp">--</span> <span class="unit">°C</span></p>
             <p class="muted">Current reading</p>
           </article>
         </div>

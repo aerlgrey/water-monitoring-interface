@@ -223,6 +223,16 @@ a {
   color: var(--text-muted);
 }
 
+.status-line {
+  margin-top: 0.6rem;
+}
+
+.status-line code {
+  font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+  font-size: 0.85em;
+  color: #cfeceb;
+}
+
 /* Auth / forms */
 .auth-layout {
   display: flex;
