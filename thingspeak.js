@@ -12,6 +12,36 @@
   refreshMs: 30000, // ThingSpeak free tier updates are limited (typically ~15s)
 };
 
+const METRIC_HEALTH_RULES = {
+  ph: {
+    label: "pH",
+    good: (v) => v >= 6.5 && v <= 8.5,
+    moderate: (v) => (v >= 6.0 && v < 6.5) || (v > 8.5 && v <= 9.0),
+  },
+  turbidity: {
+    label: "Turbidity",
+    good: (v) => v <= 5,
+    moderate: (v) => v > 5 && v <= 25,
+  },
+  temperature: {
+    label: "Temperature",
+    good: (v) => v >= 15 && v <= 30,
+    moderate: (v) => (v >= 10 && v < 15) || (v > 30 && v <= 35),
+  },
+  tds: {
+    label: "TDS",
+    good: (v) => v <= 300,
+    moderate: (v) => v > 300 && v <= 600,
+  },
+};
+
+const STATUS_LABELS = {
+  good: "Good",
+  moderate: "Warning",
+  poor: "Poor",
+  unknown: "No data",
+};
+
 function setStatus(text) {
   const el = document.getElementById("data-status");
   if (el) el.textContent = text;
@@ -22,20 +52,116 @@ function setLocationStatus(text) {
   if (el) el.textContent = text;
 }
 
+function parseMetricValue(value) {
+  if (value === null || value === undefined || value === "") return null;
+  const num = Number(value);
+  return Number.isFinite(num) ? num : null;
+}
+
 function setMetric(id, value, digits) {
   const el = document.getElementById(id);
   if (!el) return;
-  if (value === null || value === undefined || value === "") {
+  const num = parseMetricValue(value);
+  if (num === null) {
     el.textContent = "--";
-    return;
+    return null;
   }
-  const num = Number(value);
-  el.textContent = Number.isFinite(num) ? num.toFixed(digits) : String(value);
+  el.textContent = num.toFixed(digits);
+  return num;
 }
 
 function setText(id, value) {
   const el = document.getElementById(id);
   if (el) el.textContent = value;
+}
+
+function getHealthStatus(metric, value) {
+  const num = parseMetricValue(value);
+  if (num === null) return "unknown";
+  const rule = METRIC_HEALTH_RULES[metric];
+  if (!rule) return "unknown";
+  if (rule.good(num)) return "good";
+  if (rule.moderate(num)) return "moderate";
+  return "poor";
+}
+
+function setStatusClass(el, status) {
+  if (!el) return;
+  el.classList.remove("status-good", "status-moderate", "status-poor", "status-unknown");
+  el.classList.add("status-" + status);
+}
+
+function applyMetricHealth(metric, status) {
+  const label = STATUS_LABELS[status] || STATUS_LABELS.unknown;
+
+  const badge = document.getElementById("status-" + metric);
+  if (badge) {
+    badge.textContent = label;
+    setStatusClass(badge, status);
+  }
+
+  const pill = document.getElementById("health-pill-" + metric);
+  if (pill) pill.textContent = label;
+
+  const dot = document.getElementById("health-dot-" + metric);
+  setStatusClass(dot, status);
+
+  const card = document.getElementById("card-" + metric);
+  if (card) {
+    card.classList.remove("status-good", "status-moderate", "status-poor", "status-unknown");
+    if (status !== "unknown") card.classList.add("status-" + status);
+  }
+}
+
+function updateOverallHealth(statuses) {
+  const badge = document.getElementById("overall-health-badge");
+  const text = document.getElementById("overall-health-text");
+  if (!badge || !text) return;
+
+  const values = Object.values(statuses);
+  const known = values.filter((s) => s !== "unknown");
+
+  let overall = "unknown";
+  let message = "Waiting for sensor data";
+
+  if (known.length === 0) {
+    overall = "unknown";
+    message = "Waiting for sensor data";
+  } else if (values.includes("poor")) {
+    overall = "poor";
+    const poorCount = values.filter((s) => s === "poor").length;
+    message = poorCount === 1
+      ? "1 metric is in poor range. Check the readings below."
+      : poorCount + " metrics are in poor range. Check the readings below.";
+  } else if (values.includes("moderate")) {
+    overall = "moderate";
+    const warnCount = values.filter((s) => s === "moderate").length;
+    message = warnCount === 1
+      ? "1 metric needs attention."
+      : warnCount + " metrics need attention.";
+  } else if (known.length === values.length) {
+    overall = "good";
+    message = "All sensor readings are within the target range.";
+  } else {
+    overall = "moderate";
+    message = "Some sensor readings are missing.";
+  }
+
+  badge.textContent = STATUS_LABELS[overall];
+  setStatusClass(badge, overall);
+  text.textContent = message;
+}
+
+function updateHealthSummary(values) {
+  const statuses = {
+    ph: getHealthStatus("ph", values.ph),
+    turbidity: getHealthStatus("turbidity", values.turbidity),
+    temperature: getHealthStatus("temperature", values.temperature),
+    tds: getHealthStatus("tds", values.tds),
+  };
+
+  Object.keys(statuses).forEach((metric) => applyMetricHealth(metric, statuses[metric]));
+  updateOverallHealth(statuses);
 }
 
 function updateLocation(latValue, lngValue, updatedAt) {
@@ -99,10 +225,15 @@ function updateLocation(latValue, lngValue, updatedAt) {
   setLocationStatus("Showing latest device location.");
 }
 
+function setDashboardErrorState() {
+  updateHealthSummary({ ph: null, turbidity: null, temperature: null, tds: null });
+}
+
 async function refreshMetrics() {
   if (!THINGSPEAK.channelId || THINGSPEAK.channelId === "YOUR_CHANNEL_ID") {
     setStatus("Configure your ThingSpeak channel ID in thingspeak.js to load data.");
     setLocationStatus("Configure your ThingSpeak channel ID in thingspeak.js to load location data.");
+    setDashboardErrorState();
     return;
   }
 
@@ -123,10 +254,13 @@ async function refreshMetrics() {
     const data = await res.json();
 
     // ThingSpeak returns field values as strings (or null).
-    setMetric("metric-ph", data["field" + THINGSPEAK.fields.ph], 2);
-    setMetric("metric-turbidity", data["field" + THINGSPEAK.fields.turbidity], 2);
-    setMetric("metric-temp", data["field" + THINGSPEAK.fields.temperature], 1);
-    setMetric("metric-tds", data["field" + THINGSPEAK.fields.tds], 0);
+    const values = {
+      ph: setMetric("metric-ph", data["field" + THINGSPEAK.fields.ph], 2),
+      turbidity: setMetric("metric-turbidity", data["field" + THINGSPEAK.fields.turbidity], 2),
+      temperature: setMetric("metric-temp", data["field" + THINGSPEAK.fields.temperature], 1),
+      tds: setMetric("metric-tds", data["field" + THINGSPEAK.fields.tds], 0),
+    };
+    updateHealthSummary(values);
 
     const updated = data.created_at ? new Date(data.created_at).toLocaleString() : "just now";
     setStatus("Last updated: " + updated + " (ThingSpeak)");
@@ -138,6 +272,7 @@ async function refreshMetrics() {
     console.error("Failed to load ThingSpeak data:", err);
     setStatus("Could not load data from ThingSpeak. Check channel ID, privacy, and field mapping.");
     setLocationStatus("Could not load location from ThingSpeak.");
+    setDashboardErrorState();
   }
 }
 

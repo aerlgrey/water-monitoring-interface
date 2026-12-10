@@ -23,15 +23,54 @@
 
   <main>
     <section class="hero" id="overview">
-      <div class="container">
-        <h1>Spatial Water Quality Assessment</h1>
-        <p class="lead">
-          Displays live water monitoring data.
-        </p>
-        <a class="button" href="#location">View dashboard</a>
+      <div class="container hero-layout">
+        <div class="hero-copy">
+          <h1>Spatial Water Quality Assessment</h1>
+          <p class="lead">
+            Real-time water-quality readings from a moving GPS-tracked sensor device.
+          </p>
+          <div class="hero-actions">
+            <a class="button" href="#location">View live location</a>
+            <a class="button button-secondary" href="#metrics">View metrics</a>
+          </div>
+        </div>
+
+        <div class="card health-summary" aria-labelledby="health-summary-title">
+          <div class="health-summary-top">
+            <div>
+              <p id="health-summary-title" class="health-label">Water health summary</p>
+              <p id="overall-health-text" class="health-overall">Waiting for sensor data</p>
+            </div>
+            <span id="overall-health-badge" class="status-badge status-unknown">No data</span>
+          </div>
+
+          <div class="health-pills" aria-label="Metric health statuses">
+            <div class="health-pill">
+              <span class="dot status-unknown" id="health-dot-ph" aria-hidden="true"></span>
+              <span class="health-pill-label">pH</span>
+              <strong id="health-pill-ph" class="health-pill-status">No data</strong>
+            </div>
+            <div class="health-pill">
+              <span class="dot status-unknown" id="health-dot-turbidity" aria-hidden="true"></span>
+              <span class="health-pill-label">Turbidity</span>
+              <strong id="health-pill-turbidity" class="health-pill-status">No data</strong>
+            </div>
+            <div class="health-pill">
+              <span class="dot status-unknown" id="health-dot-temperature" aria-hidden="true"></span>
+              <span class="health-pill-label">Temp</span>
+              <strong id="health-pill-temperature" class="health-pill-status">No data</strong>
+            </div>
+            <div class="health-pill">
+              <span class="dot status-unknown" id="health-dot-tds" aria-hidden="true"></span>
+              <span class="health-pill-label">TDS</span>
+              <strong id="health-pill-tds" class="health-pill-status">No data</strong>
+            </div>
+          </div>
+
+          <p class="muted health-note">Colors indicate guide-based status: good, warning, or poor.</p>
+        </div>
       </div>
     </section>
-
 
     <section class="section" id="location">
       <div class="container">
@@ -65,28 +104,40 @@
         <div class="section-header">
           <h2>Sensor metrics</h2>
           <p>Live readings from ThingSpeak.</p>
-          <p id="data-status" class="muted status-line" aria-live="polite">Configure your ThingSpeak channel in <code>script.js</code> to load data.</p>
+          <p id="data-status" class="muted status-line" aria-live="polite">Configure your ThingSpeak channel in <code>thingspeak.js</code> to load data.</p>
         </div>
         <div class="grid">
-          <article class="card">
-            <h3>pH Level</h3>
+          <article class="card metric-card" id="card-ph">
+            <div class="metric-card-top">
+              <h3>pH Level</h3>
+              <span id="status-ph" class="status-badge status-unknown">No data</span>
+            </div>
             <p class="metric"><span id="metric-ph">--</span></p>
             <p class="muted">Normal range: 6.5 - 8.5</p>
           </article>
-          <article class="card">
-            <h3>Turbidity</h3>
+          <article class="card metric-card" id="card-turbidity">
+            <div class="metric-card-top">
+              <h3>Turbidity</h3>
+              <span id="status-turbidity" class="status-badge status-unknown">No data</span>
+            </div>
             <p class="metric"><span id="metric-turbidity">--</span> <span class="unit">NTU</span></p>
-            <p class="muted">Lower is clearer</p>
+            <p class="muted">Lower is clearer (good: &le; 5 NTU)</p>
           </article>
-          <article class="card">
-            <h3>Temperature</h3>
+          <article class="card metric-card" id="card-temperature">
+            <div class="metric-card-top">
+              <h3>Temperature</h3>
+              <span id="status-temperature" class="status-badge status-unknown">No data</span>
+            </div>
             <p class="metric"><span id="metric-temp">--</span> <span class="unit">&deg;C</span></p>
-            <p class="muted">Current reading</p>
+            <p class="muted">Typical range: 15 - 30 &deg;C</p>
           </article>
-          <article class="card">
-            <h3>TDS</h3>
+          <article class="card metric-card" id="card-tds">
+            <div class="metric-card-top">
+              <h3>TDS</h3>
+              <span id="status-tds" class="status-badge status-unknown">No data</span>
+            </div>
             <p class="metric"><span id="metric-tds">--</span> <span class="unit">ppm</span></p>
-            <p class="muted">Current reading</p>
+            <p class="muted">Good: &le; 300 ppm</p>
           </article>
         </div>
       </div>
@@ -112,4 +163,3 @@
   <script src="thingspeak.js"></script>
 </body>
 </html>
-
