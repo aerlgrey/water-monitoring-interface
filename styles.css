@@ -114,15 +114,17 @@ code {
 }
 
 .brand::before {
-  content: "< />";
-  font-family: var(--mono);
-  font-size: 0.8rem;
-  color: var(--primary);
+  content: "";
+  width: 1.75rem;
+  height: 1.75rem;
   border: 1px solid var(--border);
-  background: #232128;
-  padding: 0.28rem 0.45rem;
   border-radius: 2px;
-  line-height: 1;
+  background-color: #232128;
+  background-image: url("./water-drop.png");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 1rem 1rem;
+  flex: 0 0 auto;
 }
 
 .nav {
@@ -580,3 +582,4 @@ code {
     font-size: 1.85rem;
   }
 }
+

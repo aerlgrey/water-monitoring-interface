@@ -26,6 +26,8 @@ if ($IntervalSeconds -lt 15) {
   $IntervalSeconds = 15
 }
 
+$inv = [System.Globalization.CultureInfo]::InvariantCulture
+
 # Starting point (Penang area) - change if you want another location.
 $lat = 5.4141
 $lng = 100.3288
@@ -43,19 +45,48 @@ while ($true) {
   $lat += (Get-Random -Minimum -5 -Maximum 6) / 10000
   $lng += (Get-Random -Minimum -5 -Maximum 6) / 10000
 
-  $uri = "https://api.thingspeak.com/update?api_key=$([uri]::EscapeDataString($WriteApiKey))&field1=$ph&field2=$turb&field3=$temp&field4=$tds&field5=$lat&field6=$lng"
+  $query = @{
+    api_key = $WriteApiKey
+    field1  = $ph.ToString("0.##", $inv)
+    field2  = $turb.ToString("0.##", $inv)
+    field3  = $temp.ToString("0.#", $inv)
+    field4  = $tds.ToString($inv)
+    field5  = $lat.ToString("0.######", $inv)
+    field6  = $lng.ToString("0.######", $inv)
+  }
+
+  $queryString = ($query.GetEnumerator() | ForEach-Object {
+    "$($_.Key)=$([uri]::EscapeDataString([string]$_.Value))"
+  }) -join "&"
+  $uri = "https://api.thingspeak.com/update?$queryString"
 
   try {
     $result = Invoke-RestMethod -Uri $uri -Method Get
     $timestamp = Get-Date -Format "yyyy-MM-dd HH:mm:ss"
     if ([int]$result -gt 0) {
-      Write-Host "[$timestamp] OK entry=$result ph=$ph turb=$turb temp=$temp tds=$tds lat=$lat lng=$lng"
+      Write-Host "[$timestamp] OK entry=$result ph=$($query.field1) turb=$($query.field2) temp=$($query.field3) tds=$($query.field4) lat=$($query.field5) lng=$($query.field6)"
     } else {
-      Write-Warning "[$timestamp] ThingSpeak returned 0 (not saved). Check write key/rate limit/fields."
+      Write-Warning "[$timestamp] ThingSpeak returned 0 (not saved). Common causes: wrong write key, rate limit (<15s), or channel not accepting updates."
     }
   } catch {
     $timestamp = Get-Date -Format "yyyy-MM-dd HH:mm:ss"
-    Write-Warning "[$timestamp] Request failed: $($_.Exception.Message)"
+    $msg = $_.Exception.Message
+    $resp = $_.Exception.Response
+    if ($resp) {
+      try {
+        $stream = $resp.GetResponseStream()
+        if ($stream) {
+          $reader = New-Object System.IO.StreamReader($stream)
+          $body = $reader.ReadToEnd()
+          $reader.Close()
+          if ($body) { $msg = "$msg | Response: $body" }
+        }
+      } catch {
+        # Ignore response-read errors; keep original message.
+      }
+    }
+    Write-Warning "[$timestamp] Request failed: $msg"
+    Write-Warning "Check that the Write API key is correct and has no extra spaces/quotes."
   }
 
   $sent++
