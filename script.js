@@ -11,11 +11,9 @@ document.addEventListener("DOMContentLoaded", () => {
   // to anyone who opens the site's files. For real protection, use a host with
   // server-side auth (e.g. Cloudflare Access, Netlify/Vercel password protection).
   const ACCESS = {
-    password: "ChangeMe123!", // Change this before publishing
+    password: "BBC123",
     // Restrict access to specific emails. Leave empty [] to allow any email with the correct password.
-    allowedEmails: [
-      // "person@example.com",
-    ],
+    allowedUsers: ["05dka25f1069@poliku.mypolycc.edu.my"],
   };
 
   const AUTH_KEY = "wm_user";
