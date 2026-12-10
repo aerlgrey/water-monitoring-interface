@@ -11,9 +11,9 @@ document.addEventListener("DOMContentLoaded", () => {
   // to anyone who opens the site's files. For real protection, use a host with
   // server-side auth (e.g. Cloudflare Access, Netlify/Vercel password protection).
   const ACCESS = {
-    password: "BBC123",
+    password: "ABC123",
     // Restrict access to specific emails. Leave empty [] to allow any email with the correct password.
-    allowedUsers: ["05dka25f1069@poliku.mypolycc.edu.my"]
+    allowedUsers: ["05dka25f1069@poliku.mypolycc.edu.my"],
   };
 
   const AUTH_KEY = "wm_user";
@@ -49,10 +49,19 @@ document.addEventListener("DOMContentLoaded", () => {
     sessionStorage.removeItem(AUTH_KEY);
   }
 
+  function getAllowedEmails() {
+    const list = Array.isArray(ACCESS.allowedEmails)
+      ? ACCESS.allowedEmails
+      : Array.isArray(ACCESS.allowedUsers)
+        ? ACCESS.allowedUsers
+        : [];
+    return list.map((e) => String(e).toLowerCase().trim()).filter(Boolean);
+  }
+
   function isAuthorized(user) {
     if (!user || user.access !== true || !user.email) return false;
-    if (ACCESS.allowedEmails.length > 0) {
-      const allowed = ACCESS.allowedEmails.map((e) => e.toLowerCase().trim());
+    const allowed = getAllowedEmails();
+    if (allowed.length > 0) {
       return allowed.includes(String(user.email).toLowerCase().trim());
     }
     return true;
@@ -124,12 +133,10 @@ document.addEventListener("DOMContentLoaded", () => {
         showMessage(messageEl, "Incorrect password.", "error");
         return;
       }
-      if (ACCESS.allowedEmails.length > 0) {
-        const allowed = ACCESS.allowedEmails.map((entry) => entry.toLowerCase().trim());
-        if (!allowed.includes(email.toLowerCase())) {
-          showMessage(messageEl, "This email is not authorized to access this site.", "error");
-          return;
-        }
+      const allowed = getAllowedEmails();
+      if (allowed.length > 0 && !allowed.includes(email.toLowerCase())) {
+        showMessage(messageEl, "This email is not authorized to access this site.", "error");
+        return;
       }
 
       setUser({ email: email, signedInAt: new Date().toISOString(), access: true }, remember);
