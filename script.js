@@ -13,7 +13,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const ACCESS = {
     password: "BBC123",
     // Restrict access to specific emails. Leave empty [] to allow any email with the correct password.
-    allowedUsers: ["05dka25f1069@poliku.mypolycc.edu.my"],
+    allowedUsers: ["05dka25f1069@poliku.mypolycc.edu.my"]
   };
 
   const AUTH_KEY = "wm_user";
