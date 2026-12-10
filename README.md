@@ -1,6 +1,5 @@
 # Water Monitoring Interface
 
-Simple static website boilerplate for a water monitoring dashboard.
 
 ## Structure
 
