@@ -1,0 +1,160 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Water monitoring dashboard settings">
+  <title>Settings - Water Monitoring</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./index.html">Water Monitoring</a>
+      <nav class="nav" aria-label="Primary">
+        <a href="./index.html#overview">Dashboard</a>
+        <a href="./index.html#location">Location</a>
+        <a href="./index.html#metrics">Metrics</a>
+        <a href="./history.html">History</a>
+        <a href="./settings.html" aria-current="page">Settings</a>
+        <a href="./login.html" id="nav-auth-link">Log in</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <p class="eyebrow">Configuration</p>
+          <h2>Health thresholds</h2>
+          <p>Set the ranges used to classify sensor readings as Good, Warning, or Poor. Changes are saved in this browser and applied to the dashboard.</p>
+          <p id="settings-message" class="form-message" role="status" aria-live="polite"></p>
+        </div>
+
+        <form id="thresholds-form" class="settings-form" novalidate>
+          <div class="settings-grid">
+            <article class="card settings-card">
+              <div class="settings-card-head">
+                <div>
+                  <h3>pH</h3>
+                  <p class="muted">Range-based metric</p>
+                </div>
+                <span class="status-badge status-unknown">pH</span>
+              </div>
+              <div class="settings-fields">
+                <div class="field">
+                  <label for="ph-good-min">Good min</label>
+                  <input id="ph-good-min" name="ph-good-min" type="number" step="0.1" inputmode="decimal">
+                </div>
+                <div class="field">
+                  <label for="ph-good-max">Good max</label>
+                  <input id="ph-good-max" name="ph-good-max" type="number" step="0.1" inputmode="decimal">
+                </div>
+                <div class="field">
+                  <label for="ph-warn-min">Warning min</label>
+                  <input id="ph-warn-min" name="ph-warn-min" type="number" step="0.1" inputmode="decimal">
+                </div>
+                <div class="field">
+                  <label for="ph-warn-max">Warning max</label>
+                  <input id="ph-warn-max" name="ph-warn-max" type="number" step="0.1" inputmode="decimal">
+                </div>
+              </div>
+              <p class="muted settings-hint">Warning range must include the good range. Values outside warning are marked Poor.</p>
+            </article>
+
+            <article class="card settings-card">
+              <div class="settings-card-head">
+                <div>
+                  <h3>Temperature</h3>
+                  <p class="muted">Range-based metric (&deg;C)</p>
+                </div>
+                <span class="status-badge status-unknown">&deg;C</span>
+              </div>
+              <div class="settings-fields">
+                <div class="field">
+                  <label for="temp-good-min">Good min (&deg;C)</label>
+                  <input id="temp-good-min" name="temp-good-min" type="number" step="0.1" inputmode="decimal">
+                </div>
+                <div class="field">
+                  <label for="temp-good-max">Good max (&deg;C)</label>
+                  <input id="temp-good-max" name="temp-good-max" type="number" step="0.1" inputmode="decimal">
+                </div>
+                <div class="field">
+                  <label for="temp-warn-min">Warning min (&deg;C)</label>
+                  <input id="temp-warn-min" name="temp-warn-min" type="number" step="0.1" inputmode="decimal">
+                </div>
+                <div class="field">
+                  <label for="temp-warn-max">Warning max (&deg;C)</label>
+                  <input id="temp-warn-max" name="temp-warn-max" type="number" step="0.1" inputmode="decimal">
+                </div>
+              </div>
+              <p class="muted settings-hint">Use a range that fits your water context (e.g. habitat, process, or storage).</p>
+            </article>
+
+            <article class="card settings-card">
+              <div class="settings-card-head">
+                <div>
+                  <h3>Turbidity</h3>
+                  <p class="muted">Lower is better (NTU)</p>
+                </div>
+                <span class="status-badge status-unknown">NTU</span>
+              </div>
+              <div class="settings-fields">
+                <div class="field">
+                  <label for="turb-good-max">Good max (NTU)</label>
+                  <input id="turb-good-max" name="turb-good-max" type="number" step="0.1" min="0" inputmode="decimal">
+                </div>
+                <div class="field">
+                  <label for="turb-warn-max">Warning max (NTU)</label>
+                  <input id="turb-warn-max" name="turb-warn-max" type="number" step="0.1" min="0" inputmode="decimal">
+                </div>
+              </div>
+              <p class="muted settings-hint">Values at or below Good max are Good. Above Warning max are Poor.</p>
+            </article>
+
+            <article class="card settings-card">
+              <div class="settings-card-head">
+                <div>
+                  <h3>TDS</h3>
+                  <p class="muted">Lower is better (ppm)</p>
+                </div>
+                <span class="status-badge status-unknown">ppm</span>
+              </div>
+              <div class="settings-fields">
+                <div class="field">
+                  <label for="tds-good-max">Good max (ppm)</label>
+                  <input id="tds-good-max" name="tds-good-max" type="number" step="1" min="0" inputmode="numeric">
+                </div>
+                <div class="field">
+                  <label for="tds-warn-max">Warning max (ppm)</label>
+                  <input id="tds-warn-max" name="tds-warn-max" type="number" step="1" min="0" inputmode="numeric">
+                </div>
+              </div>
+              <p class="muted settings-hint">Set limits based on your expected water source and use case.</p>
+            </article>
+          </div>
+
+          <div class="settings-actions">
+            <div class="settings-actions-left">
+              <button type="submit" class="button">Save thresholds</button>
+              <button type="button" id="reset-thresholds" class="button button-secondary">Reset to defaults</button>
+            </div>
+            <a class="button button-secondary settings-back-link" href="./index.html">Back to dashboard</a>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>&copy; <span id="year"></span> Water Monitoring. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+  <script src="thresholds.js"></script>
+  <script src="settings.js"></script>
+</body>
+</html>

@@ -4,107 +4,119 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Water monitoring dashboard">
-  <title>Water Monitoring</title>
+  <title>Water Monitoring Dashboard</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand" href="./">Water Monitoring</a>
+      <a class="brand" href="./index.html">Water Monitoring</a>
       <nav class="nav" aria-label="Primary">
-        <a href="#overview">Overview</a>
+        <a href="#overview" aria-current="page">Dashboard</a>
         <a href="#location">Location</a>
         <a href="#metrics">Metrics</a>
-        <a href="#about">About</a>
+        <a href="./history.html">History</a>
+        <a href="./settings.html">Settings</a>
         <a href="./login.html" id="nav-auth-link">Log in</a>
       </nav>
     </div>
   </header>
 
   <main>
-    <section class="hero" id="overview">
-      <div class="container hero-layout">
-        <div class="hero-copy">
-          <h1>Spatial Water Quality Assessment</h1>
-          <p class="lead">
-            Real-time water-quality readings from a moving GPS-tracked sensor device.
-          </p>
-          <div class="hero-actions">
-            <a class="button" href="#location">View live location</a>
-            <a class="button button-secondary" href="#metrics">View metrics</a>
-          </div>
-        </div>
-
-        <div class="card health-summary" aria-labelledby="health-summary-title">
-          <div class="health-summary-top">
-            <div>
-              <p id="health-summary-title" class="health-label">Water health summary</p>
-              <p id="overall-health-text" class="health-overall">Waiting for sensor data</p>
-            </div>
-            <span id="overall-health-badge" class="status-badge status-unknown">No data</span>
-          </div>
-
-          <div class="health-pills" aria-label="Metric health statuses">
-            <div class="health-pill">
-              <span class="dot status-unknown" id="health-dot-ph" aria-hidden="true"></span>
-              <span class="health-pill-label">pH</span>
-              <strong id="health-pill-ph" class="health-pill-status">No data</strong>
-            </div>
-            <div class="health-pill">
-              <span class="dot status-unknown" id="health-dot-turbidity" aria-hidden="true"></span>
-              <span class="health-pill-label">Turbidity</span>
-              <strong id="health-pill-turbidity" class="health-pill-status">No data</strong>
-            </div>
-            <div class="health-pill">
-              <span class="dot status-unknown" id="health-dot-temperature" aria-hidden="true"></span>
-              <span class="health-pill-label">Temp</span>
-              <strong id="health-pill-temperature" class="health-pill-status">No data</strong>
-            </div>
-            <div class="health-pill">
-              <span class="dot status-unknown" id="health-dot-tds" aria-hidden="true"></span>
-              <span class="health-pill-label">TDS</span>
-              <strong id="health-pill-tds" class="health-pill-status">No data</strong>
-            </div>
-          </div>
-
-          <p class="muted health-note">Colors indicate guide-based status: good, warning, or poor.</p>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="location">
+    <section class="section dashboard-top" id="overview">
       <div class="container">
-        <div class="section-header">
-          <h2>Current location</h2>
-          <p>Live GPS position of the monitoring device.</p>
-          <p id="location-status" class="muted status-line" aria-live="polite">Waiting for location data...</p>
+        <div class="dashboard-topbar">
+          <div>
+            <p class="eyebrow">Field device status</p>
+            <h1>Water Monitoring Dashboard</h1>
+            <p class="muted dashboard-subtitle">Live water quality readings and GPS location from the monitoring device.</p>
+          </div>
+          <div class="topbar-meta" aria-label="System status">
+            <div class="meta-chip">
+              <span class="meta-label">Last sync</span>
+              <strong id="last-sync" class="meta-value">Waiting for data</strong>
+            </div>
+            <div class="meta-chip">
+              <span class="meta-label">GPS</span>
+              <strong id="gps-coords" class="meta-value">Waiting for GPS</strong>
+            </div>
+            <a class="button button-secondary button-small" href="./settings.html">Settings</a>
+          </div>
         </div>
-        <div class="location-grid">
-          <article class="card location-card">
-            <h3>Device position</h3>
-            <div class="location-details">
+
+        <div class="status-grid">
+          <article class="card health-summary" aria-labelledby="health-summary-title">
+            <div class="health-summary-top">
+              <div>
+                <p id="health-summary-title" class="health-label">Water health summary</p>
+                <p id="overall-health-text" class="health-overall">Waiting for sensor data</p>
+                <p class="muted health-subtext">Status is based on your configured thresholds.</p>
+              </div>
+              <span id="overall-health-badge" class="status-badge status-unknown">No data</span>
+            </div>
+
+            <div class="health-pills" aria-label="Metric health statuses">
+              <div class="health-pill">
+                <span class="dot status-unknown" id="health-dot-ph" aria-hidden="true"></span>
+                <span class="health-pill-label">pH</span>
+                <strong id="health-pill-ph" class="health-pill-status">No data</strong>
+              </div>
+              <div class="health-pill">
+                <span class="dot status-unknown" id="health-dot-turbidity" aria-hidden="true"></span>
+                <span class="health-pill-label">Turbidity</span>
+                <strong id="health-pill-turbidity" class="health-pill-status">No data</strong>
+              </div>
+              <div class="health-pill">
+                <span class="dot status-unknown" id="health-dot-temperature" aria-hidden="true"></span>
+                <span class="health-pill-label">Temp</span>
+                <strong id="health-pill-temperature" class="health-pill-status">No data</strong>
+              </div>
+              <div class="health-pill">
+                <span class="dot status-unknown" id="health-dot-tds" aria-hidden="true"></span>
+                <span class="health-pill-label">TDS</span>
+                <strong id="health-pill-tds" class="health-pill-status">No data</strong>
+              </div>
+            </div>
+
+            <div class="health-footer">
+              <p class="muted health-note">Need different limits? <a class="inline-link" href="./settings.html">Edit thresholds</a></p>
+            </div>
+          </article>
+
+          <article class="card map-panel" id="location" aria-labelledby="location-title">
+            <div class="panel-head">
+              <div>
+                <p class="health-label">Live location</p>
+                <h2 id="location-title" class="panel-title">Device Position</h2>
+              </div>
+              <a id="map-link" class="button button-secondary button-small map-link-disabled" href="https://www.openstreetmap.org/" target="_blank" rel="noopener noreferrer" aria-disabled="true">Open map</a>
+            </div>
+
+            <p id="location-status" class="muted status-line" aria-live="polite">Waiting for location data...</p>
+
+            <div class="map-panel-frame">
+              <iframe id="map-frame" title="Device location map" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+              <p id="map-placeholder" class="muted map-placeholder">Map will appear when GPS coordinates are available.</p>
+            </div>
+
+            <div class="location-details compact">
               <p class="location-row"><span class="detail-label">Latitude</span> <span id="metric-lat" class="detail-value">--</span></p>
               <p class="location-row"><span class="detail-label">Longitude</span> <span id="metric-lng" class="detail-value">--</span></p>
               <p class="location-row"><span class="detail-label">Last update</span> <span id="location-updated" class="detail-value">--</span></p>
             </div>
-            <p class="map-actions">
-              <a id="map-link" class="button button-secondary map-link-disabled" href="https://www.openstreetmap.org/" target="_blank" rel="noopener noreferrer" aria-disabled="true">Open map</a>
-            </p>
           </article>
-          <div class="card map-card">
-            <iframe id="map-frame" title="Device location map" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-            <p id="map-placeholder" class="muted map-placeholder">Map will appear when location data is available.</p>
-          </div>
         </div>
       </div>
     </section>
 
     <section class="section section-alt" id="metrics">
       <div class="container">
-        <div class="section-header">
-          <h2>Sensor metrics</h2>
-          <p>Live readings from ThingSpeak.</p>
-          <p id="data-status" class="muted status-line" aria-live="polite">Configure your ThingSpeak channel in <code>thingspeak.js</code> to load data.</p>
+        <div class="section-header section-header-row">
+          <div>
+            <h2>Sensor metrics</h2>
+            <p>Latest readings from ThingSpeak. Colors show whether each reading is within your configured range.</p>
+          </div>
+          <p id="data-status" class="muted status-line status-line-right" aria-live="polite">Configure your ThingSpeak channel in <code>thingspeak.js</code> to load data.</p>
         </div>
         <div class="grid">
           <article class="card metric-card" id="card-ph">
@@ -113,7 +125,11 @@
               <span id="status-ph" class="status-badge status-unknown">No data</span>
             </div>
             <p class="metric"><span id="metric-ph">--</span></p>
-            <p class="muted">Normal range: 6.5 - 8.5</p>
+            <div class="sparkline-wrap">
+              <svg class="sparkline" id="spark-ph" viewBox="0 0 100 32" preserveAspectRatio="none" role="img" aria-label="pH trend"></svg>
+              <p class="sparkline-meta" id="spark-ph-meta">No trend data</p>
+            </div>
+            <p class="muted metric-message" id="range-ph">Waiting for pH reading.</p>
           </article>
           <article class="card metric-card" id="card-turbidity">
             <div class="metric-card-top">
@@ -121,7 +137,11 @@
               <span id="status-turbidity" class="status-badge status-unknown">No data</span>
             </div>
             <p class="metric"><span id="metric-turbidity">--</span> <span class="unit">NTU</span></p>
-            <p class="muted">Lower is clearer (good: &le; 5 NTU)</p>
+            <div class="sparkline-wrap">
+              <svg class="sparkline" id="spark-turbidity" viewBox="0 0 100 32" preserveAspectRatio="none" role="img" aria-label="Turbidity trend"></svg>
+              <p class="sparkline-meta" id="spark-turbidity-meta">No trend data</p>
+            </div>
+            <p class="muted metric-message" id="range-turbidity">Waiting for turbidity reading.</p>
           </article>
           <article class="card metric-card" id="card-temperature">
             <div class="metric-card-top">
@@ -129,7 +149,11 @@
               <span id="status-temperature" class="status-badge status-unknown">No data</span>
             </div>
             <p class="metric"><span id="metric-temp">--</span> <span class="unit">&deg;C</span></p>
-            <p class="muted">Typical range: 15 - 30 &deg;C</p>
+            <div class="sparkline-wrap">
+              <svg class="sparkline" id="spark-temperature" viewBox="0 0 100 32" preserveAspectRatio="none" role="img" aria-label="Temperature trend"></svg>
+              <p class="sparkline-meta" id="spark-temperature-meta">No trend data</p>
+            </div>
+            <p class="muted metric-message" id="range-temperature">Waiting for temperature reading.</p>
           </article>
           <article class="card metric-card" id="card-tds">
             <div class="metric-card-top">
@@ -137,29 +161,26 @@
               <span id="status-tds" class="status-badge status-unknown">No data</span>
             </div>
             <p class="metric"><span id="metric-tds">--</span> <span class="unit">ppm</span></p>
-            <p class="muted">Good: &le; 300 ppm</p>
+            <div class="sparkline-wrap">
+              <svg class="sparkline" id="spark-tds" viewBox="0 0 100 32" preserveAspectRatio="none" role="img" aria-label="TDS trend"></svg>
+              <p class="sparkline-meta" id="spark-tds-meta">No trend data</p>
+            </div>
+            <p class="muted metric-message" id="range-tds">Waiting for TDS reading.</p>
           </article>
         </div>
-      </div>
-    </section>
-
-    <section class="section" id="about">
-      <div class="container">
-        <h2>About Project</h2>
-        <p>
-          This is a simple dashboard to visualise sensor data.
-        </p>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <p>&copy; <span id="year"></span> Water Monitoring. All rights reserved.</p>
+      <p>&copy; <span id="year"></span> Design and Implementation of an ESP32 and Pixhawk 4-Integrated Solar Floating Buoy for Spatial Water Quality Assessment. All rights reserved.</p>
+      <p class="muted">Data source: ThingSpeak</p>
     </div>
   </footer>
 
   <script src="script.js"></script>
+  <script src="thresholds.js"></script>
   <script src="thingspeak.js"></script>
 </body>
 </html>

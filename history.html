@@ -1,0 +1,148 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Water monitoring historical data">
+  <title>History - Water Monitoring</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./index.html">Water Monitoring</a>
+      <nav class="nav" aria-label="Primary">
+        <a href="./index.html#overview">Dashboard</a>
+        <a href="./index.html#location">Location</a>
+        <a href="./index.html#metrics">Metrics</a>
+        <a href="./history.html" aria-current="page">History</a>
+        <a href="./settings.html">Settings</a>
+        <a href="./login.html" id="nav-auth-link">Log in</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="section">
+      <div class="container">
+        <div class="section-header section-header-row">
+          <div>
+            <p class="eyebrow">Historical data</p>
+            <h2>Sensor history</h2>
+            <p>View readings from the last 48 hours and generate a chart for the selected metric.</p>
+          </div>
+          <p id="history-status" class="muted status-line status-line-right" aria-live="polite">Loading history...</p>
+        </div>
+
+        <div class="card history-controls">
+          <div class="history-controls-grid">
+            <div class="field">
+              <label for="history-metric">Metric</label>
+              <select id="history-metric">
+                <option value="ph">pH</option>
+                <option value="turbidity">Turbidity</option>
+                <option value="temperature">Temperature</option>
+                <option value="tds">TDS</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="history-range">Time range</label>
+              <select id="history-range">
+                <option value="6">Last 6 hours</option>
+                <option value="12">Last 12 hours</option>
+                <option value="24" selected>Last 24 hours</option>
+                <option value="48">Last 48 hours</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="history-chart">Chart type</label>
+              <select id="history-chart">
+                <option value="line" selected>Line</option>
+                <option value="area">Area</option>
+                <option value="bar">Bar</option>
+              </select>
+            </div>
+            <div class="field history-actions-field">
+              <label class="label-spacer" aria-hidden="true">Action</label>
+              <button type="button" id="history-generate" class="button">Generate chart</button>
+            </div>
+          </div>
+          <p class="muted settings-hint">Data source: ThingSpeak feed history. Up to 48 hours is loaded and filtered locally by the selected range.</p>
+        </div>
+
+        <div class="history-layout">
+          <article class="card history-chart-card">
+            <div class="panel-head">
+              <div>
+                <p class="health-label">Chart</p>
+                <h3 id="history-chart-title" class="panel-title">pH - Last 24 hours</h3>
+              </div>
+              <span id="history-count" class="status-badge status-unknown">0 points</span>
+            </div>
+
+            <div class="history-chart-wrap">
+              <svg id="history-chart-svg" class="history-chart" viewBox="0 0 800 320" preserveAspectRatio="none" role="img" aria-label="Historical sensor chart"></svg>
+            </div>
+            <div class="history-legend">
+              <span class="legend-item"><span class="legend-swatch"></span><span id="history-legend-label">pH</span></span>
+              <span class="muted" id="history-updated">No data loaded</span>
+            </div>
+          </article>
+
+          <article class="card history-stats-card">
+            <div class="panel-head">
+              <div>
+                <p class="health-label">Summary</p>
+                <h3 class="panel-title">Selected range</h3>
+              </div>
+            </div>
+            <div class="stats-grid">
+              <div class="stat-item"><span class="meta-label">Latest</span><strong id="stat-latest" class="stat-value">--</strong></div>
+              <div class="stat-item"><span class="meta-label">Average</span><strong id="stat-avg" class="stat-value">--</strong></div>
+              <div class="stat-item"><span class="meta-label">Minimum</span><strong id="stat-min" class="stat-value">--</strong></div>
+              <div class="stat-item"><span class="meta-label">Maximum</span><strong id="stat-max" class="stat-value">--</strong></div>
+            </div>
+            <p class="muted settings-hint" id="history-note">Values are calculated from the selected time range.</p>
+          </article>
+        </div>
+
+        <article class="card history-table-card">
+          <div class="panel-head">
+            <div>
+              <p class="health-label">Records</p>
+              <h3 class="panel-title">Recent readings</h3>
+            </div>
+            <p class="muted" id="history-table-note">Showing latest 20 records in range.</p>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Value</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="history-table-body">
+                <tr><td colspan="3" class="muted">No data.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>&copy; <span id="year"></span> Water Monitoring. All rights reserved.</p>
+      <p class="muted">Data source: ThingSpeak</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+  <script src="thresholds.js"></script>
+  <script src="thingspeak.js"></script>
+  <script src="history.js"></script>
+</body>
+</html>
