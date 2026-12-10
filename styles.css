@@ -153,7 +153,7 @@ code {
 /* Hero */
 .hero {
   padding: 4.5rem 0 3.5rem;
-  background: linear-gradient(180deg, #312f3a 0%, var(--bg) 100%);
+  background: linear-gradient(180deg, #6eb3ba 0%, var(--bg) 100%);
   border-bottom: 1px solid var(--border);
 }
 
@@ -389,8 +389,8 @@ code {
   justify-content: center;
   padding: 1.5rem;
   text-align: center;
-  background: linear-gradient(180deg, rgba(40, 38, 46, 0.5), rgba(40, 38, 46, 0.9));
-  color: #d5e2e2;
+  background: linear-gradient(180deg, rgba(23, 155, 164, 0.5), rgba(0, 77, 91, 0.9));
+  color: #ffffff;
   font-family: var(--mono);
   font-size: 0.85rem;
 }
