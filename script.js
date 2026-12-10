@@ -148,7 +148,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // ThingSpeak integration (public channel read)
-  // 1) Create a ThingSpeak channel with fields for pH, turbidity, temperature.
+  // 1) Create a ThingSpeak channel with fields for pH, turbidity, temperature, TDL.
   // 2) Set your channel ID below. Use a Read API key only if the channel is private.
   // 3) If your field order is different, change the field numbers.
   const THINGSPEAK = {
@@ -158,6 +158,7 @@ document.addEventListener("DOMContentLoaded", () => {
       ph: 1,
       turbidity: 2,
       temperature: 3,
+      tdl: 4,
     },
     refreshMs: 30000, // ThingSpeak free tier updates are limited (typically ~15s)
   };
@@ -203,6 +204,7 @@ document.addEventListener("DOMContentLoaded", () => {
       setMetric("metric-ph", data["field" + THINGSPEAK.fields.ph], 2);
       setMetric("metric-turbidity", data["field" + THINGSPEAK.fields.turbidity], 2);
       setMetric("metric-temp", data["field" + THINGSPEAK.fields.temperature], 1);
+      setMetric("metric-tdl", data["field" + THINGSPEAK.fields.tdl], 0);
 
       const updated = data.created_at ? new Date(data.created_at).toLocaleString() : "just now";
       setStatus("Last updated: " + updated + " (ThingSpeak)");
