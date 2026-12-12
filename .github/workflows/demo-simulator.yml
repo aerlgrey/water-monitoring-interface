@@ -1,0 +1,53 @@
+﻿name: Demo simulator
+
+on:
+  workflow_dispatch:
+    inputs:
+      count:
+        description: "Number of readings to send (0 = run until job timeout/cancel)"
+        required: false
+        default: "12"
+        type: string
+      interval_seconds:
+        description: "Seconds between readings (minimum 15)"
+        required: false
+        default: "20"
+        type: string
+  schedule:
+    # Best-effort schedule (GitHub cron can be delayed). Sends a small burst when enabled.
+    - cron: "*/10 * * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: demo-simulator
+  cancel-in-progress: false
+
+jobs:
+  simulate:
+    # Manual runs always work. Scheduled runs only run when DEMO_SIMULATOR_ENABLED=true (repo Actions variable).
+    if: github.event_name == 'workflow_dispatch' || vars.DEMO_SIMULATOR_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Send demo readings to ThingSpeak
+        shell: pwsh
+        env:
+          THINGSPEAK_WRITE_API_KEY: ${{ secrets.THINGSPEAK_WRITE_API_KEY }}
+        run: |
+          $count = 6
+          $interval = 20
+
+          if ('${{ github.event_name }}' -eq 'workflow_dispatch') {
+            $countInput = '${{ inputs.count }}'
+            $intervalInput = '${{ inputs.interval_seconds }}'
+            if (-not [string]::IsNullOrWhiteSpace($countInput)) { $count = [int]$countInput }
+            if (-not [string]::IsNullOrWhiteSpace($intervalInput)) { $interval = [int]$intervalInput }
+          }
+
+          Write-Host "Demo simulator starting (count=$count, interval=$interval)."
+          ./scripts/simulate-thingspeak.ps1 -Count $count -IntervalSeconds $interval

@@ -63,3 +63,21 @@ The site polls the latest feed every 30 seconds and updates the metric cards and
 - Add alerts/threshold indicators.
 - Add a backend if you need private multi-user access.
 
+
+## Demo simulator (GitHub Actions)
+
+A demo data sender is available at `.github/workflows/demo-simulator.yml`. It posts random sensor/GPS readings to ThingSpeak using `scripts/simulate-thingspeak.ps1`.
+
+### Setup
+1. In GitHub repo settings, add **Actions secret** `THINGSPEAK_WRITE_API_KEY` (your ThingSpeak Write API Key).
+2. (Optional, for scheduled runs) add **Actions variable** `DEMO_SIMULATOR_ENABLED` = `true`.
+
+### Enable / disable
+- **Manual demo run:** GitHub > Actions > **Demo simulator** > **Run workflow** (choose count/interval).
+- **Enable scheduled demo:** set `DEMO_SIMULATOR_ENABLED` to `true`.
+- **Disable scheduled demo:** set `DEMO_SIMULATOR_ENABLED` to `false` (or delete it).
+- **Hard disable everything:** GitHub > Actions > **Demo simulator** > **Disable workflow**.
+
+Notes:
+- Scheduled runs use GitHub cron and may be delayed; this is best for periodic demo data, not exact real-time streaming.
+- ThingSpeak accepts updates about every 15 seconds (free tier). The workflow/script enforces a 15s minimum.
