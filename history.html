@@ -39,6 +39,7 @@
             <div class="field">
               <label for="history-metric">Metric</label>
               <select id="history-metric">
+                <option value="all" selected>All metrics</option>
                 <option value="ph">pH</option>
                 <option value="turbidity">Turbidity</option>
                 <option value="temperature">Temperature</option>
@@ -67,46 +68,42 @@
               <button type="button" id="history-generate" class="button">Generate chart</button>
             </div>
           </div>
-          <p class="muted settings-hint">Data source: ThingSpeak feed history. Up to 48 hours is loaded and filtered locally by the selected range.</p>
+          <p class="muted settings-hint">Data source: ThingSpeak feed history. Up to 48 hours is loaded and filtered locally by the selected range. Use “All metrics” to compare every sensor for the same time range.</p>
         </div>
 
-        <div class="history-layout">
-          <article class="card history-chart-card">
-            <div class="panel-head">
-              <div>
-                <p class="health-label">Chart</p>
-                <h3 id="history-chart-title" class="panel-title">pH - Last 24 hours</h3>
-              </div>
-              <span id="history-count" class="status-badge status-unknown">0 points</span>
+                <article class="card history-stats-card history-summary-bar">
+          <div class="panel-head">
+            <div>
+              <p class="health-label">Summary</p>
+              <h3 class="panel-title" id="history-summary-title">Last 24 hours</h3>
             </div>
+            <p class="muted" id="history-summary-context">Latest reading per metric in the selected range.</p>
+          </div>
+          <div class="stats-grid stats-grid-row">
+            <div class="stat-item"><span class="meta-label">pH</span><strong class="stat-value is-small">--</strong><span class="stat-meta">No data</span></div>
+            <div class="stat-item"><span class="meta-label">Turbidity</span><strong class="stat-value is-small">--</strong><span class="stat-meta">No data</span></div>
+            <div class="stat-item"><span class="meta-label">Temperature</span><strong class="stat-value is-small">--</strong><span class="stat-meta">No data</span></div>
+            <div class="stat-item"><span class="meta-label">TDS</span><strong class="stat-value is-small">--</strong><span class="stat-meta">No data</span></div>
+          </div>
+          <p class="muted settings-hint" id="history-note">Latest reading per metric in the last 24 hours.</p>
+        </article>
 
-            <div class="history-chart-wrap">
-              <svg id="history-chart-svg" class="history-chart" viewBox="0 0 800 320" preserveAspectRatio="none" role="img" aria-label="Historical sensor chart"></svg>
+        <article class="card history-chart-card">
+          <div class="panel-head">
+            <div>
+              <p class="health-label">Charts</p>
+              <h3 id="history-chart-title" class="panel-title">All metrics - Last 24 hours</h3>
             </div>
-            <div class="history-legend">
-              <span class="legend-item"><span class="legend-swatch"></span><span id="history-legend-label">pH</span></span>
-              <span class="muted" id="history-updated">No data loaded</span>
-            </div>
-          </article>
+            <span id="history-count" class="status-badge status-unknown">0 records</span>
+          </div>
 
-          <article class="card history-stats-card">
-            <div class="panel-head">
-              <div>
-                <p class="health-label">Summary</p>
-                <h3 class="panel-title">Selected range</h3>
-              </div>
-            </div>
-            <div class="stats-grid">
-              <div class="stat-item"><span class="meta-label">Latest</span><strong id="stat-latest" class="stat-value">--</strong></div>
-              <div class="stat-item"><span class="meta-label">Average</span><strong id="stat-avg" class="stat-value">--</strong></div>
-              <div class="stat-item"><span class="meta-label">Minimum</span><strong id="stat-min" class="stat-value">--</strong></div>
-              <div class="stat-item"><span class="meta-label">Maximum</span><strong id="stat-max" class="stat-value">--</strong></div>
-            </div>
-            <p class="muted settings-hint" id="history-note">Values are calculated from the selected time range.</p>
-          </article>
-        </div>
-
-        <article class="card history-table-card">
+          <div id="history-chart-area" class="history-chart-area is-all"></div>
+          <div class="history-legend">
+            <div id="history-legend-items" class="history-legend-items"></div>
+            <span class="muted" id="history-updated">No data loaded</span>
+          </div>
+        </article>
+<article class="card history-table-card">
           <div class="panel-head">
             <div>
               <p class="health-label">Records</p>
@@ -146,3 +143,5 @@
   <script src="history.js"></script>
 </body>
 </html>
+
+

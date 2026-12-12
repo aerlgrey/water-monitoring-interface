@@ -1114,6 +1114,13 @@ code {
   flex-wrap: wrap;
 }
 
+.history-legend-items {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  flex-wrap: wrap;
+}
+
 .legend-item {
   display: inline-flex;
   align-items: center;
@@ -1150,6 +1157,22 @@ code {
   color: #ffffff;
 }
 
+.stat-value.is-small {
+  font-size: 0.95rem;
+  line-height: 1.3;
+}
+
+.stat-meta {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.72rem;
+  color: #b7c4c9;
+}
+
+.stat-item.status-good { border-color: rgba(169, 251, 215, 0.35); }
+.stat-item.status-moderate { border-color: rgba(243, 211, 122, 0.35); }
+.stat-item.status-poor { border-color: rgba(255, 125, 125, 0.35); }
+
 .table-wrap {
   overflow-x: auto;
 }
@@ -1185,4 +1208,75 @@ code {
   .history-controls-grid { grid-template-columns: 1fr; }
   .label-spacer { display: none; }
   .history-chart { height: 260px; }
+}
+
+.history-chart-area {
+  display: grid;
+  gap: 1rem;
+}
+
+.history-chart-block {
+  border: 1px solid #3f3b48;
+  border-radius: 2px;
+  background: #201e26;
+  padding: 0.6rem;
+}
+
+.history-chart-block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.history-chart-block-title {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #eef6f4;
+}
+
+.history-chart-block-meta {
+  font-size: 0.72rem;
+  color: #b7c4c9;
+  font-family: var(--mono);
+}
+
+.history-chart.is-compact {
+  height: 220px;
+}
+/* History layout adjustments */
+.history-summary-bar {
+  margin-bottom: 1.25rem;
+}
+
+.stats-grid-row {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.history-chart-card {
+  margin-bottom: 1.25rem;
+}
+
+.history-chart-area.is-all {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+}
+
+.history-chart-area.is-single {
+  grid-template-columns: 1fr;
+}
+
+.history-chart-block {
+  min-width: 0;
+}
+
+@media (max-width: 980px) {
+  .stats-grid-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .history-chart-area.is-all { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 640px) {
+  .stats-grid-row { grid-template-columns: 1fr; }
 }

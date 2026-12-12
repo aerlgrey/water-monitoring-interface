@@ -11,6 +11,7 @@
     temperature: { label: "Temperature", unit: "°C", digits: 1, color: "#F3D37A" },
     tds: { label: "TDS", unit: "ppm", digits: 0, color: "#B0C6CE" },
   };
+  const METRIC_ORDER = ["ph", "turbidity", "temperature", "tds"];
 
   let allFeeds = [];
 
@@ -83,18 +84,61 @@
     return points;
   }
 
+  function getRangeRows(hours) {
+    const cutoff = Date.now() - hours * 60 * 60 * 1000;
+    const rows = [];
+    for (const feed of allFeeds) {
+      const t = feed && feed.created_at ? new Date(feed.created_at).getTime() : NaN;
+      if (!Number.isFinite(t) || t < cutoff) continue;
+      rows.push({
+        t: new Date(t),
+        ph: parseNum(feed[metricField("ph")]),
+        turbidity: parseNum(feed[metricField("turbidity")]),
+        temperature: parseNum(feed[metricField("temperature")]),
+        tds: parseNum(feed[metricField("tds")]),
+      });
+    }
+    rows.sort((a, b) => a.t - b.t);
+    return rows;
+  }
+
   function fmtTime(d) {
     return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
   }
   function fmtDateTime(d) {
     return d.toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
   }
-
   function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[c]));
   }
 
   function renderStats(metric, points) {
+    const grid = document.querySelector(".stats-grid");
+    if (!grid) return;
+    if (metric === "all") {
+      const items = METRIC_ORDER.map((key) => {
+        const pts = points[key] || [];
+        const last = pts.length ? pts[pts.length - 1].v : null;
+        const st = getStatus(key, last);
+        const m = METRICS[key];
+        return '<div class="stat-item status-' + st + '">' +
+          '<span class="meta-label">' + escapeHtml(m.label) + '</span>' +
+          '<strong class="stat-value is-small">' + escapeHtml(formatValue(key, last)) + '</strong>' +
+          '<span class="stat-meta">' + escapeHtml(statusLabel(st)) + (pts.length ? ' · ' + pts.length + ' pts' : '') + '</span>' +
+        '</div>';
+      });
+      grid.innerHTML = items.join("");
+      grid.classList.add("stats-grid-row");
+      return;
+    }
+
+    grid.innerHTML =
+      '<div class="stat-item"><span class="meta-label">Latest</span><strong id="stat-latest" class="stat-value">--</strong></div>' +
+      '<div class="stat-item"><span class="meta-label">Average</span><strong id="stat-avg" class="stat-value">--</strong></div>' +
+      '<div class="stat-item"><span class="meta-label">Minimum</span><strong id="stat-min" class="stat-value">--</strong></div>' +
+      '<div class="stat-item"><span class="meta-label">Maximum</span><strong id="stat-max" class="stat-value">--</strong></div>';
+    grid.classList.add("stats-grid-row");
+
     const set = (id, val) => { const el = $(id); if (el) el.textContent = val; };
     if (!points.length) {
       set("stat-latest", "--"); set("stat-avg", "--"); set("stat-min", "--"); set("stat-max", "--");
@@ -108,9 +152,32 @@
     set("stat-max", formatValue(metric, Math.max.apply(null, vals)));
   }
 
-  function renderTable(metric, points) {
+  function renderTable(metric, pointsOrRows) {
+    const headRow = document.querySelector(".data-table thead tr");
     const body = $("history-table-body");
     if (!body) return;
+
+    if (metric === "all") {
+      if (headRow) headRow.innerHTML = "<th>Time</th><th>pH</th><th>Turbidity</th><th>Temp</th><th>TDS</th>";
+      const rows = pointsOrRows || [];
+      if (!rows.length) {
+        body.innerHTML = '<tr><td colspan="5" class="muted">No data in selected range.</td></tr>';
+        return;
+      }
+      body.innerHTML = rows.slice(-20).reverse().map((r) => {
+        return "<tr>" +
+          "<td>" + escapeHtml(fmtDateTime(r.t)) + "</td>" +
+          "<td>" + escapeHtml(formatValue("ph", r.ph)) + "</td>" +
+          "<td>" + escapeHtml(formatValue("turbidity", r.turbidity)) + "</td>" +
+          "<td>" + escapeHtml(formatValue("temperature", r.temperature)) + "</td>" +
+          "<td>" + escapeHtml(formatValue("tds", r.tds)) + "</td>" +
+        "</tr>";
+      }).join("");
+      return;
+    }
+
+    if (headRow) headRow.innerHTML = "<th>Time</th><th>Value</th><th>Status</th>";
+    const points = pointsOrRows || [];
     if (!points.length) {
       body.innerHTML = '<tr><td colspan="3" class="muted">No data in selected range.</td></tr>';
       return;
@@ -127,19 +194,16 @@
     body.innerHTML = rows.join("");
   }
 
-  function renderChart(metric, points, chartType) {
-    const svg = $("history-chart-svg");
-    if (!svg) return;
+  function buildChartSvg(metric, points, chartType, compact) {
     const m = METRICS[metric];
-    const W = 800, H = 320;
-    const pad = { top: 18, right: 20, bottom: 34, left: 54 };
+    const W = 800, H = compact ? 220 : 320;
+    const pad = { top: 16, right: 20, bottom: 30, left: 54 };
     const iw = W - pad.left - pad.right;
     const ih = H - pad.top - pad.bottom;
 
     if (!points.length) {
-      svg.innerHTML = '<rect x="0" y="0" width="'+W+'" height="'+H+'" fill="transparent"></rect>' +
-        '<text x="'+(W/2)+'" y="'+(H/2)+'" text-anchor="middle" fill="#b7c4c9" font-size="14" font-family="ui-monospace, monospace">No data available for this range</text>';
-      return;
+      return '<svg class="history-chart' + (compact ? ' is-compact' : '') + '" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" aria-label="' + escapeHtml(m.label) + ' history chart">' +
+        '<text x="'+(W/2)+'" y="'+(H/2)+'" text-anchor="middle" fill="#b7c4c9" font-size="13" font-family="ui-monospace, monospace">No data for ' + escapeHtml(m.label) + '</text></svg>';
     }
 
     const vals = points.map((p) => p.v);
@@ -157,8 +221,8 @@
     const xFor = (t) => pad.left + ((t - xMin) / xRange) * iw;
     const yFor = (v) => pad.top + ((max - v) / yRange) * ih;
 
-    // grid + y labels
     let parts = [];
+    parts.push('<svg class="history-chart' + (compact ? ' is-compact' : '') + '" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" aria-label="' + escapeHtml(m.label) + ' history chart">');
     parts.push('<rect x="0" y="0" width="'+W+'" height="'+H+'" fill="transparent"/>');
     const ticks = 4;
     for (let i = 0; i <= ticks; i++) {
@@ -167,8 +231,6 @@
       parts.push('<line x1="'+pad.left+'" y1="'+y.toFixed(1)+'" x2="'+(W-pad.right)+'" y2="'+y.toFixed(1)+'" stroke="rgba(176,198,206,0.14)" stroke-dasharray="3 3"/>');
       parts.push('<text x="'+(pad.left-8)+'" y="'+(y+4).toFixed(1)+'" text-anchor="end" fill="#b7c4c9" font-size="11" font-family="ui-monospace, monospace">'+escapeHtml(v.toFixed(m.digits))+'</text>');
     }
-
-    // x labels
     const labelCount = Math.min(6, points.length);
     for (let i = 0; i < labelCount; i++) {
       const idx = Math.round((i * (points.length - 1)) / Math.max(1, labelCount - 1));
@@ -177,13 +239,10 @@
       parts.push('<line x1="'+x.toFixed(1)+'" y1="'+pad.top+'" x2="'+x.toFixed(1)+'" y2="'+(H-pad.bottom)+'" stroke="rgba(176,198,206,0.06)"/>');
       parts.push('<text x="'+x.toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle" fill="#b7c4c9" font-size="11" font-family="ui-monospace, monospace">'+escapeHtml(fmtTime(p.t))+'</text>');
     }
-
-    // axes
     parts.push('<line x1="'+pad.left+'" y1="'+pad.top+'" x2="'+pad.left+'" y2="'+(H-pad.bottom)+'" stroke="#6a6577"/>');
     parts.push('<line x1="'+pad.left+'" y1="'+(H-pad.bottom)+'" x2="'+(W-pad.right)+'" y2="'+(H-pad.bottom)+'" stroke="#6a6577"/>');
 
     const coords = points.map((p) => ({ x: xFor(p.t.getTime()), y: yFor(p.v), v: p.v, t: p.t }));
-
     if (chartType === "bar") {
       const groupW = iw / coords.length;
       const barW = Math.max(2, Math.min(24, groupW * 0.7));
@@ -203,36 +262,107 @@
         parts.push('<circle cx="'+c.x.toFixed(2)+'" cy="'+c.y.toFixed(2)+'" r="2.5" fill="#1e1c23" stroke="'+m.color+'" stroke-width="1.5"><title>'+escapeHtml(fmtDateTime(c.t)+' - '+formatValue(metric,c.v))+'</title></circle>');
       });
     }
+    parts.push('</svg>');
+    return parts.join("");
+  }
 
-    svg.innerHTML = parts.join("");
+  function renderLegend(metric) {
+    const el = $("history-legend-items");
+    if (!el) return;
+    const keys = metric === "all" ? METRIC_ORDER : [metric];
+    el.innerHTML = keys.map((k) => {
+      const m = METRICS[k];
+      return '<span class="legend-item"><span class="legend-swatch" style="background:' + m.color + ';border-color:' + m.color + '"></span><span>' + escapeHtml(m.label + (m.unit ? " (" + m.unit + ")" : "")) + '</span></span>';
+    }).join("");
+  }
+
+  function renderChartArea(metric, pointsMap, chartType) {
+    const area = $("history-chart-area");
+    if (!area) return;
+    if (metric === "all") {
+      area.className = "history-chart-area is-all";
+      area.innerHTML = METRIC_ORDER.map((k) => {
+        const pts = pointsMap[k] || [];
+        const m = METRICS[k];
+        const last = pts.length ? formatValue(k, pts[pts.length - 1].v) : "No data";
+        return '<div class="history-chart-block">' +
+          '<div class="history-chart-block-head">' +
+            '<h4 class="history-chart-block-title">' + escapeHtml(m.label) + '</h4>' +
+            '<span class="history-chart-block-meta">' + escapeHtml(pts.length + " pts · Latest " + last) + '</span>' +
+          '</div>' +
+          '<div class="history-chart-wrap">' + buildChartSvg(k, pts, chartType, true) + '</div>' +
+        '</div>';
+      }).join("");
+      return;
+    }
+    area.className = "history-chart-area is-single";
+    const pts = pointsMap[metric] || [];
+    area.innerHTML = '<div class="history-chart-wrap">' + buildChartSvg(metric, pts, chartType, false) + '</div>';
   }
 
   function render() {
     const metric = $("history-metric") ? $("history-metric").value : "ph";
     const hours = Number($("history-range") ? $("history-range").value : 24);
     const chartType = $("history-chart") ? $("history-chart").value : "line";
-    const m = METRICS[metric] || METRICS.ph;
-    const points = getFilteredPoints(metric, hours);
+    const rangeLabel = "Last " + hours + " hours";
+    const isAll = metric === "all";
+
+    const pointsMap = {};
+    METRIC_ORDER.forEach((k) => { pointsMap[k] = getFilteredPoints(k, hours); });
+    const rows = isAll ? getRangeRows(hours) : [];
+    const activePoints = isAll ? [] : (pointsMap[metric] || []);
+    const totalPoints = isAll
+      ? METRIC_ORDER.reduce((sum, k) => sum + pointsMap[k].length, 0)
+      : activePoints.length;
 
     const title = $("history-chart-title");
-    if (title) title.textContent = m.label + " - Last " + hours + " hours";
-    const legend = $("history-legend-label");
-    if (legend) legend.textContent = m.label + (m.unit ? " (" + m.unit + ")" : "");
-    const swatch = document.querySelector(".legend-swatch");
-    if (swatch) { swatch.style.background = m.color; swatch.style.borderColor = m.color; }
+    if (title) title.textContent = (isAll ? "All metrics" : METRICS[metric].label) + " - " + rangeLabel;
+    const chartLabel = document.querySelector(".history-chart-card .health-label");
+    if (chartLabel) chartLabel.textContent = isAll ? "Charts" : "Chart";
+
     const count = $("history-count");
     if (count) {
-      count.textContent = points.length + " point" + (points.length === 1 ? "" : "s");
-      count.className = "status-badge " + (points.length ? "status-good" : "status-unknown");
-    }
-    const updated = $("history-updated");
-    if (updated) {
-      updated.textContent = points.length ? ("Showing " + fmtDateTime(points[0].t) + " to " + fmtDateTime(points[points.length - 1].t)) : "No data in selected range";
+      count.textContent = isAll
+        ? (rows.length + " record" + (rows.length === 1 ? "" : "s"))
+        : (activePoints.length + " point" + (activePoints.length === 1 ? "" : "s"));
+      count.className = "status-badge " + ((isAll ? rows.length : activePoints.length) ? "status-good" : "status-unknown");
     }
 
-    renderStats(metric, points);
-    renderChart(metric, points, chartType);
-    renderTable(metric, points);
+    const updated = $("history-updated");
+    if (updated) {
+      const refPoints = isAll
+        ? rows
+        : activePoints;
+      updated.textContent = refPoints.length
+        ? ("Showing " + fmtDateTime(refPoints[0].t) + " to " + fmtDateTime(refPoints[refPoints.length - 1].t))
+        : "No data in selected range";
+    }
+
+    const summaryTitle = $("history-summary-title");
+    if (summaryTitle) summaryTitle.textContent = rangeLabel;
+    const summaryContext = $("history-summary-context");
+    if (summaryContext) {
+      summaryContext.textContent = isAll
+        ? "Latest reading per metric in the selected range."
+        : "Calculated from the selected range.";
+    }
+    const note = $("history-note");
+    if (note) {
+      note.textContent = isAll
+        ? "Latest reading per metric in the " + rangeLabel.toLowerCase() + "."
+        : "Values are calculated from the " + rangeLabel.toLowerCase() + ".";
+    }
+    const tableNote = $("history-table-note");
+    if (tableNote) {
+      tableNote.textContent = isAll
+        ? "Showing latest 20 records in range (all metrics)."
+        : "Showing latest 20 records in range.";
+    }
+
+    renderLegend(metric);
+    renderChartArea(metric, pointsMap, chartType);
+    renderStats(metric, isAll ? pointsMap : activePoints);
+    renderTable(metric, isAll ? rows : activePoints);
   }
 
   async function loadHistory() {
@@ -265,7 +395,7 @@
   }
 
   function init() {
-    if (!$("history-chart-svg")) return;
+    if (!$("history-chart-area")) return;
     const btn = $("history-generate");
     if (btn) btn.addEventListener("click", render);
     ["history-metric", "history-range", "history-chart"].forEach((id) => {
