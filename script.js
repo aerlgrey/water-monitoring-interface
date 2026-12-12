@@ -1,10 +1,23 @@
 ﻿// Basic site script
 document.addEventListener("DOMContentLoaded", () => {
-  // Set footer year
-  const yearEl = document.getElementById("year");
-  if (yearEl) {
-    yearEl.textContent = new Date().getFullYear();
+  // Shared footer (single source of truth across pages)
+  const FOOTER = {
+    projectName: "Water Monitoring Dashboard",
+    note: "Research prototype",
+    dataSource: "ThingSpeak",
+    mapAttribution: "Map: \u00A9 OpenStreetMap contributors",
+  };
+
+  function renderFooter() {
+    const footer = document.getElementById("site-footer");
+    if (!footer) return;
+    const year = new Date().getFullYear();
+    footer.innerHTML =
+      '<p>&copy; <span id="year">' + year + '</span> ' + FOOTER.projectName + ' <span class="muted">· ' + FOOTER.note + '</span></p>' +
+      '<p class="muted">Data: ' + FOOTER.dataSource + ' · ' + FOOTER.mapAttribution + '</p>';
   }
+
+  renderFooter();
 
   // Access control (client-side gate for a static GitHub Pages site).
   // IMPORTANT: This is not real security. The password and page source are visible
