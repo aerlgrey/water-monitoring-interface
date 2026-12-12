@@ -1,5 +1,13 @@
 ﻿// Basic site script
-document.addEventListener("DOMContentLoaded", () => {
+function onReady(fn) {
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", fn);
+  } else {
+    fn();
+  }
+}
+
+onReady(() => {
   // Shared footer (single source of truth across pages)
   const FOOTER = {
     projectName: "Water Monitoring Dashboard",
@@ -13,8 +21,8 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!footer) return;
     const year = new Date().getFullYear();
     footer.innerHTML =
-      '<p>&copy; <span id="year">' + year + '</span> ' + FOOTER.projectName + ' <span class="muted">· ' + FOOTER.note + '</span></p>' +
-      '<p class="muted">Data: ' + FOOTER.dataSource + ' · ' + FOOTER.mapAttribution + '</p>';
+      '<p>&copy; <span id="year">' + year + '</span> ' + FOOTER.projectName + ' <span class="muted">\u00B7 ' + FOOTER.note + '</span></p>' +
+      '<p class="muted">Data: ' + FOOTER.dataSource + ' \u00B7 ' + FOOTER.mapAttribution + '</p>';
   }
 
   renderFooter();

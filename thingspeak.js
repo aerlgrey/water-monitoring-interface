@@ -9,7 +9,7 @@
     latitude: 5,
     longitude: 6,
   },
-  refreshMs: 30000, // ThingSpeak free tier updates are limited (typically ~15s)
+  refreshMs: 20000,
 };
 
 function getThresholds() {
