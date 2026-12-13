@@ -1,0 +1,32 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function hasEmail() {
+      return signedIn() && request.auth.token.email != null;
+    }
+
+    function normalizedEmail() {
+      return hasEmail() ? request.auth.token.email.lower() : '';
+    }
+
+    // Access allowlist. Managed from the Firebase console (or Admin SDK).
+    // Document ID = lower-cased email address.
+    match /allowed_users/{emailId} {
+      // Signed-in users may read only their own entry.
+      allow get: if hasEmail() && normalizedEmail() == emailId;
+
+      // Browser clients may never list or modify the allowlist.
+      allow list, create, update, delete: if false;
+    }
+
+    // No other collections are readable or writable from the browser.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

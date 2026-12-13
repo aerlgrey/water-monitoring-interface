@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="auth-checking">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Log in to Water Monitoring">
   <title>Log in - Water Monitoring</title>
-  <link rel="icon" type="image/png" href="flavicon-water-droplet.png">
+  <link rel="icon" type="image/png" href="favicon-water-droplet.png">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -27,9 +27,16 @@
         <div class="card auth-card">
           <p class="eyebrow">Restricted access</p>
           <h1 class="auth-title">Log in</h1>
-          <p class="muted auth-intro">Enter your authorized email and the site password to access the dashboard.</p>
+          <p class="muted auth-intro">Sign in with Google or your authorized email and password to access the dashboard.</p>
 
           <div id="login-message" class="form-message" role="status" aria-live="polite"></div>
+
+          <button type="button" id="google-signin" class="button button-secondary button-full google-button">
+            <span class="google-mark" aria-hidden="true">G</span>
+            Continue with Google
+          </button>
+
+          <div class="auth-divider"><span>or sign in with email</span></div>
 
           <form id="login-form" class="form" novalidate>
             <div class="field">
@@ -39,7 +46,7 @@
 
             <div class="field">
               <label for="password">Password</label>
-              <input id="password" name="password" type="password" autocomplete="current-password" required placeholder="Enter site password">
+              <input id="password" name="password" type="password" autocomplete="current-password" required placeholder="Enter your password">
             </div>
 
             <div class="form-row">
@@ -47,12 +54,14 @@
                 <input id="remember" name="remember" type="checkbox">
                 <span>Remember me</span>
               </label>
+              <button type="button" id="forgot-password" class="link-button">Forgot password?</button>
             </div>
 
             <button type="submit" class="button button-full">Log in</button>
+            <button type="button" id="switch-account" class="link-button" hidden>Use a different account</button>
           </form>
 
-          <p class="muted auth-footer-note">Access is limited to authorized users. Contact the site owner if you need access.</p>
+          <p class="muted auth-footer-note">Access is limited to authorized users. Accounts are created by the site owner; contact them if you need access.</p>
         </div>
       </div>
     </section>
@@ -62,6 +71,11 @@
     <div class="container footer-inner" id="site-footer"></div>
   </footer>
 
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="auth.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

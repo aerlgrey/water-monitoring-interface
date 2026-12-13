@@ -1,4 +1,4 @@
-﻿// Basic site script
+﻿// Basic site script: shared footer, Firebase auth gate, and login page behavior.
 function onReady(fn) {
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", fn);
@@ -27,145 +27,302 @@ onReady(() => {
 
   renderFooter();
 
-  // Access control (client-side gate for a static GitHub Pages site).
-  // IMPORTANT: This is not real security. The password and page source are visible
-  // to anyone who opens the site's files. For real protection, use a host with
-  // server-side auth (e.g. Cloudflare Access, Netlify/Vercel password protection).
-  const ACCESS = {
-    password: "ABC123",
-    // Restrict access to specific emails. Leave empty [] to allow any email with the correct password.
-    allowedUsers: ["05dka25f1069@poliku.mypolycc.edu.my"],
-  };
-
-  const AUTH_KEY = "wm_user";
-  const REMEMBER_DAYS = 7;
-
-  function getUser() {
-    try {
-      const raw = localStorage.getItem(AUTH_KEY) || sessionStorage.getItem(AUTH_KEY);
-      if (!raw) return null;
-      const user = JSON.parse(raw);
-      if (user && user.expiresAt && Date.now() > user.expiresAt) {
-        clearUser();
-        return null;
-      }
-      return user;
-    } catch {
-      return null;
-    }
-  }
-
-  function setUser(user, remember) {
-    clearUser();
-    const storage = remember ? localStorage : sessionStorage;
-    const record = { ...user };
-    if (remember) {
-      record.expiresAt = Date.now() + REMEMBER_DAYS * 24 * 60 * 60 * 1000;
-    }
-    storage.setItem(AUTH_KEY, JSON.stringify(record));
-  }
-
-  function clearUser() {
-    localStorage.removeItem(AUTH_KEY);
-    sessionStorage.removeItem(AUTH_KEY);
-  }
-
-  function getAllowedEmails() {
-    const list = Array.isArray(ACCESS.allowedEmails)
-      ? ACCESS.allowedEmails
-      : Array.isArray(ACCESS.allowedUsers)
-        ? ACCESS.allowedUsers
-        : [];
-    return list.map((e) => String(e).toLowerCase().trim()).filter(Boolean);
-  }
-
-  function isAuthorized(user) {
-    if (!user || user.access !== true || !user.email) return false;
-    const allowed = getAllowedEmails();
-    if (allowed.length > 0) {
-      return allowed.includes(String(user.email).toLowerCase().trim());
-    }
-    return true;
-  }
-
-  function showMessage(el, text, type) {
-    if (!el) return;
-    el.textContent = text;
-    el.className = "form-message is-visible " + (type || "");
-  }
-
   const isLoginPage = !!document.getElementById("login-form");
-  const user = getUser();
+  const messageEl = document.getElementById("login-message");
+  const loginForm = document.getElementById("login-form");
 
-  // Protect pages other than the login page.
-  if (!isLoginPage && !isAuthorized(user)) {
-    window.location.replace("./login.html");
-    return;
+  function revealPage() {
+    document.documentElement.classList.remove("auth-checking");
   }
 
-  // Header auth link
-  const navAuthLink = document.getElementById("nav-auth-link");
-  if (navAuthLink) {
-    if (isAuthorized(user)) {
-      navAuthLink.textContent = "Log out";
-      navAuthLink.href = "#";
-      navAuthLink.addEventListener("click", (e) => {
-        e.preventDefault();
-        clearUser();
-        window.location.href = "./login.html";
-      });
-    } else {
-      navAuthLink.textContent = "Log in";
-      navAuthLink.href = "./login.html";
+  function showMessage(text, type) {
+    if (!messageEl) return;
+    messageEl.textContent = text;
+    messageEl.className = "form-message is-visible " + (type || "");
+  }
+
+  function safeNext(value) {
+    if (!value) return null;
+    // Only allow same-origin absolute paths, never protocol-relative URLs.
+    if (!value.startsWith("/") || value.startsWith("//")) return null;
+    return value;
+  }
+
+  function readReason() {
+    try {
+      const reason = sessionStorage.getItem("wm_auth_reason_v1") || "";
+      sessionStorage.removeItem("wm_auth_reason_v1");
+      return reason;
+    } catch {
+      return "";
     }
   }
 
-  // Login form handling (client-side gate)
-  const loginForm = document.getElementById("login-form");
-  if (loginForm) {
-    const messageEl = document.getElementById("login-message");
+  function rememberReason(status) {
+    if (status !== "denied" && status !== "error" && status !== "unconfigured") return;
+    try {
+      sessionStorage.setItem("wm_auth_reason_v1", status);
+    } catch {
+      // Ignore storage failures (private mode, etc.).
+    }
+  }
 
-    if (isAuthorized(user)) {
-      showMessage(messageEl, "You are already logged in as " + user.email + ".", "success");
-      const submitBtn = loginForm.querySelector("button[type='submit']");
+  function friendlyAuthError(error) {
+    const code = error && error.code;
+    switch (code) {
+      case "wm/not-authorized":
+        return error.message || "This account is not authorized to access this site.";
+      case "wm/not-configured":
+        return "Authentication is not configured yet. Add your Firebase web app config to firebase-config.js (see README).";
+      case "wm/allowlist-check-failed":
+        return error.message;
+      case "wm/firebase-sdk-missing":
+        return "The Firebase SDK could not be loaded. Check your connection and refresh the page.";
+      case "auth/invalid-email":
+        return "Enter a valid email address.";
+      case "auth/user-disabled":
+        return "This account has been disabled.";
+      case "auth/user-not-found":
+      case "auth/wrong-password":
+      case "auth/invalid-credential":
+        return "Incorrect email or password.";
+      case "auth/too-many-requests":
+        return "Too many attempts. Wait a minute and try again.";
+      case "auth/network-request-failed":
+        return "Cannot reach Firebase. Check your internet connection and try again.";
+      case "auth/popup-closed-by-user":
+      case "auth/cancelled-popup-request":
+        return "Google sign-in was cancelled.";
+      case "auth/popup-blocked":
+        return "Your browser blocked the Google sign-in popup. Allow popups for this site and try again.";
+      case "auth/operation-not-allowed":
+        return "This sign-in method is not enabled in Firebase.";
+      case "auth/invalid-api-key":
+      case "auth/api-key-not-valid":
+        return "Firebase rejected the web API key. Check firebase-config.js.";
+      case "auth/configuration-not-found":
+        return "Firebase Authentication is not configured for this project.";
+      case "auth/unauthorized-domain":
+        return "This domain is not authorized in Firebase Authentication settings.";
+      case "auth/account-exists-with-different-credential":
+        return "An account with this email already uses a different sign-in method.";
+      case "permission-denied":
+      case "firestore/permission-denied":
+        return "Firestore denied the access check. Make sure the allowed_users rules are deployed.";
+      case "unavailable":
+      case "firestore/unavailable":
+        return "Cannot reach Firebase. Check your internet connection and try again.";
+      default:
+        return (error && error.message) || "Sign-in failed. Please try again.";
+    }
+  }
+
+  function setupSignedInNav(state) {
+    const navAuthLink = document.getElementById("nav-auth-link");
+    if (!navAuthLink) return;
+
+    const label = state.user && state.user.email ? state.user.email : "signed in";
+    navAuthLink.textContent = "Log out";
+    navAuthLink.href = "#";
+    navAuthLink.title = "Signed in as " + label + (state.profile && state.profile.role ? " (" + state.profile.role + ")" : "");
+
+    navAuthLink.addEventListener("click", async (event) => {
+      event.preventDefault();
+      navAuthLink.textContent = "Signing out\u2026";
+      try {
+        await window.WMAuth.signOut();
+      } catch {
+        // Redirect anyway; Firebase will clear the local session on next load.
+      }
+      window.location.href = "./login.html";
+    });
+  }
+
+  function setupLoginPage(state) {
+    const submitBtn = loginForm.querySelector("button[type='submit']");
+    const googleBtn = document.getElementById("google-signin");
+    const forgotBtn = document.getElementById("forgot-password");
+    const switchBtn = document.getElementById("switch-account");
+    const emailEl = document.getElementById("email");
+    const passwordEl = document.getElementById("password");
+    const rememberEl = document.getElementById("remember");
+    const nextUrl = safeNext(new URLSearchParams(window.location.search).get("next")) || "./index.html";
+
+    function setBusy(busy, label) {
+      if (submitBtn) {
+        submitBtn.disabled = busy;
+        submitBtn.textContent = busy ? label || "Please wait\u2026" : "Log in";
+      }
+      if (googleBtn) googleBtn.disabled = busy;
+      if (forgotBtn) forgotBtn.disabled = busy;
+      if (emailEl) emailEl.disabled = busy;
+      if (passwordEl) passwordEl.disabled = busy;
+      if (rememberEl) rememberEl.disabled = busy;
+    }
+
+    function disableForm(text) {
+      showMessage(text, "error");
+      setBusy(true, "Unavailable");
+      if (googleBtn) googleBtn.hidden = true;
+      if (forgotBtn) forgotBtn.hidden = true;
+    }
+
+    const reason = readReason();
+
+    if (state.status === "authorized") {
+      const email = (state.user && state.user.email) || "your account";
+      const role = state.profile && state.profile.role ? " (" + state.profile.role + ")" : "";
+      showMessage("You are already signed in as " + email + role + ".", "success");
       if (submitBtn) submitBtn.textContent = "Continue to dashboard";
-      loginForm.addEventListener("submit", (e) => {
-        e.preventDefault();
-        window.location.href = "./index.html";
+      if (googleBtn) googleBtn.hidden = true;
+      if (forgotBtn) forgotBtn.hidden = true;
+      if (switchBtn) {
+        switchBtn.hidden = false;
+        switchBtn.addEventListener("click", async () => {
+          switchBtn.disabled = true;
+          switchBtn.textContent = "Signing out\u2026";
+          try {
+            await window.WMAuth.signOut();
+          } catch {
+            // Reload anyway.
+          }
+          window.location.reload();
+        });
+      }
+      loginForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        window.location.href = nextUrl;
       });
       return;
     }
 
-    loginForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const email = document.getElementById("email").value.trim();
-      const password = document.getElementById("password").value;
-      const remember = document.getElementById("remember").checked;
+    if (state.status === "unconfigured") {
+      disableForm(
+        "Authentication is not configured yet. Add your Firebase web app config to firebase-config.js (see README), then reload this page."
+      );
+      return;
+    }
+
+    if (state.status === "denied") {
+      const email = state.user && state.user.email ? " (" + state.user.email + ")" : "";
+      showMessage("This account" + email + " is not on the allowlist. Ask the site owner to add your email.", "error");
+      window.WMAuth.signOut().catch(() => {});
+    } else if (state.status === "error") {
+      showMessage(
+        friendlyAuthError(state.error) +
+          " If this keeps happening, confirm that Firestore is enabled and the allowlist rules are deployed.",
+        "error"
+      );
+    } else if (reason === "denied") {
+      showMessage("That account is not on the allowlist. Ask the site owner to add your email.", "error");
+    } else if (reason === "error") {
+      showMessage("Access could not be verified right now. Check your connection and try again.", "error");
+    } else if (reason === "unconfigured") {
+      disableForm("Authentication is not configured yet. Add your Firebase web app config to firebase-config.js (see README).");
+      return;
+    }
+
+    loginForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const email = emailEl.value.trim();
+      const password = passwordEl.value;
+      const remember = Boolean(rememberEl && rememberEl.checked);
 
       if (!email || !password) {
-        showMessage(messageEl, "Please enter your email and password.", "error");
+        showMessage("Please enter your email and password.", "error");
         return;
       }
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        showMessage(messageEl, "Please enter a valid email address.", "error");
-        return;
-      }
-      if (password !== ACCESS.password) {
-        showMessage(messageEl, "Incorrect password.", "error");
-        return;
-      }
-      const allowed = getAllowedEmails();
-      if (allowed.length > 0 && !allowed.includes(email.toLowerCase())) {
-        showMessage(messageEl, "This email is not authorized to access this site.", "error");
+        showMessage("Please enter a valid email address.", "error");
         return;
       }
 
-      setUser({ email: email, signedInAt: new Date().toISOString(), access: true }, remember);
-      showMessage(messageEl, "Signed in successfully. Redirecting...", "success");
-      window.setTimeout(() => {
-        window.location.href = "./index.html";
-      }, 400);
+      setBusy(true, "Signing in\u2026");
+      try {
+        await window.WMAuth.signInWithEmail(email, password, remember);
+        showMessage("Signed in. Redirecting\u2026", "success");
+        window.location.href = nextUrl;
+      } catch (error) {
+        showMessage(friendlyAuthError(error), "error");
+        setBusy(false);
+      }
     });
-  }
-});
 
+    if (googleBtn) {
+      googleBtn.addEventListener("click", async () => {
+        const remember = Boolean(rememberEl && rememberEl.checked);
+        setBusy(true, "Signing in\u2026");
+        try {
+          await window.WMAuth.signInWithGoogle(remember);
+          showMessage("Signed in. Redirecting\u2026", "success");
+          window.location.href = nextUrl;
+        } catch (error) {
+          showMessage(friendlyAuthError(error), "error");
+          setBusy(false);
+        }
+      });
+    }
+
+    if (forgotBtn) {
+      forgotBtn.addEventListener("click", async () => {
+        const email = emailEl.value.trim();
+        if (!email) {
+          showMessage("Enter your email address first, then choose Forgot password.", "error");
+          emailEl.focus();
+          return;
+        }
+        setBusy(true, "Sending reset email\u2026");
+        try {
+          await window.WMAuth.sendPasswordReset(email);
+          showMessage("Password reset email sent to " + email + ". Check your inbox.", "success");
+        } catch (error) {
+          showMessage(friendlyAuthError(error), "error");
+        } finally {
+          setBusy(false);
+        }
+      });
+    }
+  }
+
+  if (!window.WMAuth) {
+    revealPage();
+    if (isLoginPage) {
+      showMessage("The authentication script could not be loaded. Refresh the page and try again.", "error");
+    }
+    return;
+  }
+
+  const auth = window.WMAuth;
+  const timeout = new Promise((resolve) => {
+    window.setTimeout(() => {
+      resolve({ status: "error", user: null, profile: null, error: new Error("Authentication timed out.") });
+    }, auth.readyTimeoutMs || 20000);
+  });
+
+  Promise.race([auth.ready, timeout])
+    .then((state) => {
+      revealPage();
+
+      if (isLoginPage) {
+        setupLoginPage(state);
+        return;
+      }
+
+      if (state.status === "authorized") {
+        setupSignedInNav(state);
+        return;
+      }
+
+      rememberReason(state.status);
+      const next = encodeURIComponent(window.location.pathname + window.location.search + window.location.hash);
+      window.location.replace("./login.html?next=" + next);
+    })
+    .catch((error) => {
+      revealPage();
+      if (isLoginPage) {
+        showMessage(friendlyAuthError(error), "error");
+      } else {
+        window.location.replace("./login.html");
+      }
+    });
+});

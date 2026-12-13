@@ -3,9 +3,12 @@
 
 ## Structure
 
-- `index.html` — page markup
+- `index.html` — dashboard markup
 - `styles.css` — styles
-- `script.js` — basic site/auth behavior
+- `script.js` — shared footer, auth gate, and login-page behavior
+- `auth.js` — Firebase Authentication + Firestore allowlist checks
+- `firebase-config.js` — public Firebase web app configuration (fill this in)
+- `firestore.rules` — Firestore security rules for the allowlist
 - `thingspeak.js` — ThingSpeak data fetching and dashboard updates
 
 
@@ -13,7 +16,7 @@
 1. pH sensor
 2. Turbidity sensor
 3. Temperature sensor
-4. TDL sensor
+4. TDS sensor
 
 ## Run locally
 
@@ -29,16 +32,41 @@ npx serve .
 
 Then visit `http://localhost:8000`.
 
-## Access control (GitHub Pages)
+## Access control (Firebase Authentication + Firestore)
 
-This site includes a simple client-side access gate (shared password + optional allowed-email list).
+The site uses Firebase Authentication with a Firestore allowlist.
 
-1. Open `script.js` and update:
-   - `ACCESS.password` — set your predefined password
-   - `ACCESS.allowedEmails` — add the specific user emails allowed to sign in (leave empty to allow any email with the correct password)
-2. Commit and push the change.
+- Sign-in methods: **Google** and **email/password**.
+- Only emails present in the `allowed_users` Firestore collection can view the site.
+- Each allowlist document can carry a `role` field (`admin` or `viewer`).
 
-**Important:** GitHub Pages is static hosting. This gate hides the dashboard in the browser, but it is **not real security** (the password and page code are visible in the site source). Do not use it for sensitive data. For real protection, use server-side access control (for example Cloudflare Access, Netlify/Vercel password protection, or a hosted app with authentication).
+### 1. Create the Firebase side
+1. Create a Firebase project and add a **Web app**.
+2. In **Authentication → Sign-in method**, enable **Google** and **Email/Password**.
+3. In **Authentication → Settings → Authorized domains**, keep `localhost` and add your GitHub Pages host, e.g. `your-username.github.io` (no path).
+4. Copy the web app config from **Project settings → Your apps** into `firebase-config.js`.
+5. Create a **Firestore Database** (production mode).
+6. Publish `firestore.rules`: paste it into **Firestore Database → Rules**, or run
+   `firebase deploy --only firestore:rules` after `firebase use --add`.
+
+### 2. Add allowed users
+Create documents in the `allowed_users` collection:
+
+| Field | Type | Value |
+| --- | --- | --- |
+| Document ID | — | the user's **lower-cased** email, e.g. `user@example.com` |
+| `email` | string | the same email |
+| `role` | string | `admin` or `viewer` |
+| `active` | boolean | `true` (or omit; only `false` blocks access) |
+
+Example: `allowed_users/user@example.com` → `{ email: "user@example.com", role: "viewer", active: true }`.
+
+For **email/password** users, also create the account in **Authentication → Users**. Google users do not need an account created in advance — just add their email to `allowed_users`. Users can reset email/password accounts with the **Forgot password?** link on the login page.
+
+The `admin` role is stored for future admin-only features; user management is currently done in the Firebase console.
+
+### Important security note
+The site is still static hosting. The auth gate decides what the browser shows, but the HTML/CSS/JS files remain public and anything in the ThingSpeak channel should be treated as public data. For real protection of private data, use server-side access control (for example Cloudflare Access, a backend proxy, or a hosted app with authentication).
 
 ## ThingSpeak setup (IoT data)
 
@@ -51,11 +79,11 @@ The dashboard reads the latest values from a ThingSpeak channel.
    - `THINGSPEAK.fields` to match your field numbers
 3. Have your IoT device send readings to ThingSpeak (use your **Write API Key** on the device, not in this website):
 
-   ```	ext
+   ```text
    https://api.thingspeak.com/update?api_key=YOUR_WRITE_API_KEY&field1=7.2&field2=1.4&field3=18.5&field4=320&field5=5.4141&field6=100.3288
    ```
 
-The site polls the latest feed every 30 seconds and updates the metric cards and the map/location panel.
+The site polls the latest feed every 20 seconds and updates the metric cards and the map/location panel.
 
 ## Next steps
 
