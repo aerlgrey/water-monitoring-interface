@@ -1,21 +1,24 @@
 name: Demo simulator (scheduled)
 
 # This is the on/off switch: Actions > "Demo simulator (scheduled)" > ⋯ > Disable workflow.
-# While enabled, a run streams readings every 20s for ~5h40m, and the job stops itself
-# within one reading of the workflow being disabled. GitHub cron is best-effort and can
-# be delayed (especially on new/low-activity repos), so each run is made long enough to
-# bridge those gaps.
+# GitHub cron is heavily delayed/throttled on this repo, so each run queues the next one
+# while the workflow is enabled. That gives continuous demo data without relying on cron.
 on:
-  # Also dispatchable, so a run can be started immediately without waiting for cron.
   workflow_dispatch:
-  # Off-hour minute; editing this line re-registers the schedule.
+    inputs:
+      max_seconds:
+        description: "Test override: stop after N seconds (0 = full ~5h40m stream)"
+        required: false
+        default: "0"
+        type: string
+  # Kept as a fallback starter; the self-chaining below is what keeps data flowing.
   schedule:
     - cron: "13 */6 * * *"
 
 permissions:
   contents: read
-  # Needed for the stop check: the job exits when this workflow is disabled.
-  actions: read
+  # The stop check reads workflow state; the last step queues the next run.
+  actions: write
 
 concurrency:
   group: demo-simulator
@@ -36,7 +39,39 @@ jobs:
           write_api_key: ${{ secrets.THINGSPEAK_WRITE_API_KEY }}
           count: "0"
           interval_seconds: "20"
-          max_seconds: "20400"
+          max_seconds: ${{ inputs.max_seconds || '20400' }}
           stop_check_url: https://api.github.com/repos/${{ github.repository }}/actions/workflows/demo-simulator-schedule.yml
           pause_while_url: "https://api.github.com/repos/${{ github.repository }}/actions/workflows/demo-simulator.yml/runs?status=in_progress&per_page=5"
           github_token: ${{ github.token }}
+
+      - name: Queue the next stream while the switch is on
+        if: success()
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          WORKFLOW_FILE: demo-simulator-schedule.yml
+        run: |
+          $h = @{
+            'User-Agent'     = 'demo-simulator'
+            'Accept'         = 'application/vnd.github+json'
+            'Authorization'  = "Bearer $env:GH_TOKEN"
+          }
+          $base = "https://api.github.com/repos/$env:REPO/actions/workflows/$env:WORKFLOW_FILE"
+          try {
+            $w = Invoke-RestMethod -Uri $base -Headers $h -TimeoutSec 20
+            if ($w.state -ne 'active') {
+              Write-Host "Switch is off; not queuing another run."
+              return
+            }
+            $queued = (Invoke-RestMethod -Uri "$base/runs?status=queued&per_page=5" -Headers $h -TimeoutSec 20).total_count
+            $active = (Invoke-RestMethod -Uri "$base/runs?status=in_progress&per_page=5" -Headers $h -TimeoutSec 20).total_count
+            if ($queued -gt 0 -or $active -gt 1) {
+              Write-Host "Another run is already active or queued; not queuing a duplicate."
+              return
+            }
+            Invoke-RestMethod -Uri "$base/dispatches" -Method Post -Headers $h -ContentType 'application/json' -Body '{"ref":"main"}' -TimeoutSec 20 | Out-Null
+            Write-Host "Queued the next demo stream."
+          } catch {
+            Write-Warning "Could not queue the next run: $($_.Exception.Message)"
+          }

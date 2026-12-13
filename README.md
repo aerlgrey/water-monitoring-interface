@@ -118,15 +118,15 @@ Use the native workflow toggle — no variables to edit:
 - **Stop everything:** disable the scheduled workflow and do not run the manual one.
 
 Notes:
-- Scheduled runs use GitHub cron, which is best-effort and can be delayed or skipped, especially on new or quiet repositories.
-- To stay continuous despite that, each scheduled run streams for about **5 hours 40 minutes** (every 20s), and starts every 6 hours at :13 (`13 */6 * * *`).
-- **Turning the switch off stops data quickly:** the running job checks the workflow state every 20s and exits as soon as the workflow is disabled (it keeps its last reading).
-- **Want data right now?** Open **Demo simulator (scheduled)** > **Run workflow** to start a full-length stream immediately, or **Demo simulator** for a short batch.
+- GitHub cron is heavily delayed on this repo, so the workflow **keeps itself going**: each run streams for about **5 hours 40 minutes** (every 20s) and, while the workflow is enabled, queues the next run at the end. Data stays continuous without waiting for cron.
+- A 6-hour cron entry remains as a fallback starter if a chain ever stops.
+- **Turning the switch off stops data quickly:** the running job checks the workflow state every 20s and exits as soon as the workflow is disabled (it keeps its last reading). No next run is queued, and any run already queued exits immediately when it starts.
+- **Want data right now?** Open **Demo simulator (scheduled)** > **Run workflow**. Leave `max_seconds` at `0` for a full stream, or set e.g. `60` for a quick test. **Demo simulator** is for a short batch.
 - Manual runs honor `count` / `interval_seconds`; `count = 0` runs until the 15-minute job limit. Manual runs start immediately and the long scheduled run pauses while they run, so readings never collide with ThingSpeak's one-update-per-15s limit.
 - ThingSpeak accepts updates about every 15 seconds (free tier). The workflow/script enforces a 15s minimum.
 - GitHub can auto-disable schedules on repos with no activity for ~60 days; re-enable if the demo goes quiet.
 
 ### Troubleshooting
 - **`Missing Write API key`:** the `THINGSPEAK_WRITE_API_KEY` secret is missing or empty. The repo used by Pages is `aerlgrey/water-monitoring-interface`; add the secret there (Settings > Secrets and variables > Actions).
-- **No scheduled runs:** the **Demo simulator (scheduled)** workflow is disabled (or was auto-disabled after inactivity). GitHub cron can also be delayed by up to an hour or more; use **Run workflow** on that workflow to start a run immediately.
+- **No data after turning the switch on:** the workflow was disabled (or auto-disabled after inactivity). Re-enable it, then click **Run workflow** on **Demo simulator (scheduled)** to restart the stream; do not wait for cron.
 - **All updates rejected:** wrong/rotated write key, or the channel was deleted. The job fails with an explicit error.
