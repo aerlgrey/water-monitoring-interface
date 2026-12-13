@@ -119,7 +119,7 @@ Use the native workflow toggle — no variables to edit:
 
 Notes:
 - Scheduled runs use GitHub cron and may be delayed; this is best for periodic demo data, not exact real-time streaming.
-- While enabled, each run streams readings for about 9 minutes (every 20s) and the cron repeats every 10 minutes, so the chart stays mostly continuous.
+- While enabled, each run streams readings for about 9 minutes (every 20s) at 7, 17, 27, 37, 47 and 57 minutes past each hour, so the chart stays mostly continuous.
 - Manual runs honor `count` / `interval_seconds`; `count = 0` runs until the 15-minute job limit.
 - Manual and scheduled runs share a concurrency group, so a manual run may wait for the current scheduled run to finish.
 - ThingSpeak accepts updates about every 15 seconds (free tier). The workflow/script enforces a 15s minimum.
