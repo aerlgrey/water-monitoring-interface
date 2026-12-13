@@ -25,6 +25,10 @@ inputs:
     description: Optional token for the stop check (needs Actions read permission).
     required: false
     default: ""
+  pause_while_url:
+    description: Optional GitHub API URL listing runs of a higher-priority workflow; sending pauses while one of those runs is active.
+    required: false
+    default: ""
 
 runs:
   using: composite
@@ -38,6 +42,7 @@ runs:
         DEMO_MAX_SECONDS: ${{ inputs.max_seconds }}
         DEMO_STOP_CHECK_URL: ${{ inputs.stop_check_url }}
         DEMO_GITHUB_TOKEN: ${{ inputs.github_token }}
+        DEMO_PAUSE_WHILE_URL: ${{ inputs.pause_while_url }}
       run: |
         if ([string]::IsNullOrWhiteSpace($env:THINGSPEAK_WRITE_API_KEY)) {
           Write-Error "Repository secret THINGSPEAK_WRITE_API_KEY is not set. Add it under Settings > Secrets and variables > Actions > New repository secret."
@@ -53,4 +58,4 @@ runs:
         if ([int]::TryParse($env:DEMO_MAX_SECONDS, [ref]$parsed)) { $maxSeconds = $parsed }
 
         Write-Host "Demo simulator starting (count=$count, interval=$interval, maxSeconds=$maxSeconds)."
-        ./scripts/simulate-thingspeak.ps1 -Count $count -IntervalSeconds $interval -MaxSeconds $maxSeconds -StopCheckUrl $env:DEMO_STOP_CHECK_URL -GitHubToken $env:DEMO_GITHUB_TOKEN
+        ./scripts/simulate-thingspeak.ps1 -Count $count -IntervalSeconds $interval -MaxSeconds $maxSeconds -StopCheckUrl $env:DEMO_STOP_CHECK_URL -PauseWhileUrl $env:DEMO_PAUSE_WHILE_URL -GitHubToken $env:DEMO_GITHUB_TOKEN

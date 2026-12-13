@@ -122,7 +122,7 @@ Notes:
 - To stay continuous despite that, each scheduled run streams for about **5 hours 40 minutes** (every 20s), and starts every 6 hours at :13 (`13 */6 * * *`).
 - **Turning the switch off stops data quickly:** the running job checks the workflow state every 20s and exits as soon as the workflow is disabled (it keeps its last reading).
 - **Want data right now?** Open **Demo simulator (scheduled)** > **Run workflow** to start a full-length stream immediately, or **Demo simulator** for a short batch.
-- Manual runs honor `count` / `interval_seconds`; `count = 0` runs until the 15-minute job limit. Manual runs have their own concurrency group, so they start immediately even while a long scheduled run is streaming.
+- Manual runs honor `count` / `interval_seconds`; `count = 0` runs until the 15-minute job limit. Manual runs start immediately and the long scheduled run pauses while they run, so readings never collide with ThingSpeak's one-update-per-15s limit.
 - ThingSpeak accepts updates about every 15 seconds (free tier). The workflow/script enforces a 15s minimum.
 - GitHub can auto-disable schedules on repos with no activity for ~60 days; re-enable if the demo goes quiet.
 

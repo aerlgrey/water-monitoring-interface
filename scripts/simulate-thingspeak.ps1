@@ -6,6 +6,10 @@ param(
   # Optional: GitHub API URL of the workflow running this script. When the workflow
   # is no longer active (switch turned off), the script stops after the current reading.
   [string]$StopCheckUrl = '',
+  # Optional: GitHub API URL listing runs of the short manual demo workflow. While one of
+  # those runs is active, this script pauses so the two never fight over ThingSpeak's
+  # one-update-per-15s limit.
+  [string]$PauseWhileUrl = '',
   # Optional token used for the stop check (needs Actions read).
   [string]$GitHubToken = ''
 )
@@ -39,20 +43,38 @@ $inv = [System.Globalization.CultureInfo]::InvariantCulture
 $lat = 5.4141
 $lng = 100.3288
 
-function Test-WorkflowStillActive {
-  if ([string]::IsNullOrWhiteSpace($StopCheckUrl)) { return $true }
+function Get-ApiHeaders {
   $headers = @{ 'Accept' = 'application/vnd.github+json'; 'User-Agent' = 'demo-simulator' }
   if (-not [string]::IsNullOrWhiteSpace($GitHubToken)) {
     $headers['Authorization'] = "Bearer $GitHubToken"
   }
+  return $headers
+}
+
+function Test-WorkflowStillActive {
+  if ([string]::IsNullOrWhiteSpace($StopCheckUrl)) { return $true }
   try {
-    $state = (Invoke-RestMethod -Uri $StopCheckUrl -Headers $headers -TimeoutSec 15).state
+    $state = (Invoke-RestMethod -Uri $StopCheckUrl -Headers (Get-ApiHeaders) -TimeoutSec 15).state
     if (-not [string]::IsNullOrWhiteSpace($state) -and $state -ne 'active') { return $false }
     return $true
   } catch {
     # Fail open: a failed state check should not stop an active demo.
     Write-Warning "Could not check workflow state ($($_.Exception.Message)); continuing."
     return $true
+  }
+}
+
+function Test-OtherDemoRunActive {
+  if ([string]::IsNullOrWhiteSpace($PauseWhileUrl)) { return $false }
+  try {
+    $runs = (Invoke-RestMethod -Uri $PauseWhileUrl -Headers (Get-ApiHeaders) -TimeoutSec 15).workflow_runs
+    foreach ($run in $runs) {
+      if ($run.status -eq 'in_progress' -or $run.status -eq 'queued') { return $true }
+    }
+    return $false
+  } catch {
+    Write-Warning "Could not check for other demo runs ($($_.Exception.Message)); continuing."
+    return $false
   }
 }
 
@@ -65,6 +87,16 @@ while ($true) {
   if (-not (Test-WorkflowStillActive)) {
     Write-Host "Workflow is no longer active (switch turned off). Stopping after $sent updates."
     break
+  }
+
+  if (Test-OtherDemoRunActive) {
+    Write-Host "A manual demo run is active; pausing to avoid ThingSpeak rate-limit clashes."
+    Start-Sleep -Seconds $IntervalSeconds
+    if ($MaxSeconds -gt 0 -and ((Get-Date) - $started).TotalSeconds -ge $MaxSeconds) {
+      Write-Host "Done. Sent $sent updates."
+      break
+    }
+    continue
   }
 
   $ph   = [math]::Round((Get-Random -Minimum 65 -Maximum 85) / 10, 2)    # 6.5 - 8.5
