@@ -1,0 +1,46 @@
+name: Send demo readings
+description: Post simulated sensor and GPS readings to ThingSpeak.
+
+inputs:
+  write_api_key:
+    description: ThingSpeak Write API key.
+    required: true
+  count:
+    description: Number of readings to send (0 = unlimited).
+    required: false
+    default: "0"
+  interval_seconds:
+    description: Seconds between readings (minimum 15).
+    required: false
+    default: "20"
+  max_seconds:
+    description: Stop after this many seconds (0 = no limit).
+    required: false
+    default: "0"
+
+runs:
+  using: composite
+  steps:
+    - name: Post readings
+      shell: pwsh
+      env:
+        THINGSPEAK_WRITE_API_KEY: ${{ inputs.write_api_key }}
+        DEMO_COUNT: ${{ inputs.count }}
+        DEMO_INTERVAL: ${{ inputs.interval_seconds }}
+        DEMO_MAX_SECONDS: ${{ inputs.max_seconds }}
+      run: |
+        if ([string]::IsNullOrWhiteSpace($env:THINGSPEAK_WRITE_API_KEY)) {
+          Write-Error "Repository secret THINGSPEAK_WRITE_API_KEY is not set. Add it under Settings > Secrets and variables > Actions > New repository secret."
+          exit 1
+        }
+
+        $parsed = 0
+        $count = 0
+        $interval = 20
+        $maxSeconds = 0
+        if ([int]::TryParse($env:DEMO_COUNT, [ref]$parsed)) { $count = $parsed }
+        if ([int]::TryParse($env:DEMO_INTERVAL, [ref]$parsed)) { $interval = $parsed }
+        if ([int]::TryParse($env:DEMO_MAX_SECONDS, [ref]$parsed)) { $maxSeconds = $parsed }
+
+        Write-Host "Demo simulator starting (count=$count, interval=$interval, maxSeconds=$maxSeconds)."
+        ./scripts/simulate-thingspeak.ps1 -Count $count -IntervalSeconds $interval -MaxSeconds $maxSeconds

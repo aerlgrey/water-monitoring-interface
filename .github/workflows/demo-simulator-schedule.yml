@@ -1,0 +1,30 @@
+name: Demo simulator (scheduled)
+
+# This is the on/off switch: Actions > "Demo simulator (scheduled)" > Manage workflow > Disable workflow.
+# While enabled, it streams readings for ~9 minutes every 10 minutes.
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: demo-simulator
+  cancel-in-progress: false
+
+jobs:
+  simulate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Send demo readings to ThingSpeak
+        uses: ./.github/actions/send-demo-readings
+        with:
+          write_api_key: ${{ secrets.THINGSPEAK_WRITE_API_KEY }}
+          count: "0"
+          interval_seconds: "20"
+          max_seconds: "540"

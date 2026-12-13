@@ -102,25 +102,30 @@ The site polls the latest feed every 20 seconds and updates the metric cards and
 
 ## Demo simulator (GitHub Actions)
 
-A demo data sender is available at `.github/workflows/demo-simulator.yml`. It posts random sensor/GPS readings to ThingSpeak using `scripts/simulate-thingspeak.ps1`.
+A demo data sender posts random sensor/GPS readings to ThingSpeak using `scripts/simulate-thingspeak.ps1`. Two workflows use it:
+
+- **`Demo simulator`** (`.github/workflows/demo-simulator.yml`) — manual test runs.
+- **`Demo simulator (scheduled)`** (`.github/workflows/demo-simulator-schedule.yml`) — the on/off switch.
 
 ### Setup
-1. In GitHub repo settings, add **Actions secret** `THINGSPEAK_WRITE_API_KEY` (your ThingSpeak Write API Key).
-2. (Optional, for scheduled runs) add **Actions variable** `DEMO_SIMULATOR_ENABLED` = `true`.
+Add the **Actions secret** `THINGSPEAK_WRITE_API_KEY` (your ThingSpeak Write API Key) under Settings > Secrets and variables > Actions.
 
-### Enable / disable
-- **Manual demo run:** GitHub > Actions > **Demo simulator** > **Run workflow** (choose count/interval).
-- **Enable scheduled demo:** set `DEMO_SIMULATOR_ENABLED` to `true`.
-- **Disable scheduled demo:** set `DEMO_SIMULATOR_ENABLED` to `false` (or delete it).
-- **Hard disable everything:** GitHub > Actions > **Demo simulator** > **Disable workflow**.
+### The on/off switch
+Use the native workflow toggle — no variables to edit:
+
+- **Turn scheduled demo data on/off:** GitHub > **Actions** > **Demo simulator (scheduled)** > **⋯** (top right) > **Disable workflow** / **Enable workflow**.
+- **Send a one-off batch:** GitHub > Actions > **Demo simulator** > **Run workflow** (choose count/interval). This works whether the schedule is on or off.
+- **Stop everything:** disable the scheduled workflow and do not run the manual one.
 
 Notes:
 - Scheduled runs use GitHub cron and may be delayed; this is best for periodic demo data, not exact real-time streaming.
-- Each scheduled run streams readings for about 9 minutes (every 20s), so the 10-minute cron keeps the chart mostly continuous.
+- While enabled, each run streams readings for about 9 minutes (every 20s) and the cron repeats every 10 minutes, so the chart stays mostly continuous.
 - Manual runs honor `count` / `interval_seconds`; `count = 0` runs until the 15-minute job limit.
+- Manual and scheduled runs share a concurrency group, so a manual run may wait for the current scheduled run to finish.
 - ThingSpeak accepts updates about every 15 seconds (free tier). The workflow/script enforces a 15s minimum.
+- GitHub can auto-disable schedules on repos with no activity for ~60 days; re-enable if the demo goes quiet.
 
 ### Troubleshooting
 - **`Missing Write API key`:** the `THINGSPEAK_WRITE_API_KEY` secret is missing or empty. The repo used by Pages is `aerlgrey/water-monitoring-interface`; add the secret there (Settings > Secrets and variables > Actions).
-- **Scheduled runs show "skipped":** `DEMO_SIMULATOR_ENABLED` is missing or not exactly `true`.
+- **No scheduled runs:** the **Demo simulator (scheduled)** workflow is disabled (or was auto-disabled after inactivity).
 - **All updates rejected:** wrong/rotated write key, or the channel was deleted. The job fails with an explicit error.

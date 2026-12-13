@@ -1,5 +1,6 @@
 ﻿name: Demo simulator
 
+# Manual test runs. Always available, even when the scheduled switch is off.
 on:
   workflow_dispatch:
     inputs:
@@ -13,9 +14,6 @@ on:
         required: false
         default: "20"
         type: string
-  schedule:
-    # Best-effort schedule (GitHub cron can be delayed). Each run streams readings for ~9 minutes.
-    - cron: "*/10 * * * *"
 
 permissions:
   contents: read
@@ -26,8 +24,6 @@ concurrency:
 
 jobs:
   simulate:
-    # Manual runs always work. Scheduled runs only run when DEMO_SIMULATOR_ENABLED=true (repo Actions variable).
-    if: github.event_name == 'workflow_dispatch' || vars.DEMO_SIMULATOR_ENABLED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -35,30 +31,9 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Send demo readings to ThingSpeak
-        shell: pwsh
-        env:
-          THINGSPEAK_WRITE_API_KEY: ${{ secrets.THINGSPEAK_WRITE_API_KEY }}
-          DEMO_EVENT: ${{ github.event_name }}
-          DEMO_COUNT: ${{ inputs.count }}
-          DEMO_INTERVAL: ${{ inputs.interval_seconds }}
-        run: |
-          if ([string]::IsNullOrWhiteSpace($env:THINGSPEAK_WRITE_API_KEY)) {
-            Write-Error "Repository secret THINGSPEAK_WRITE_API_KEY is not set. Add it under Settings > Secrets and variables > Actions > New repository secret."
-            exit 1
-          }
-
-          # Scheduled runs: stream for ~9 minutes so the dashboard stays live between cron ticks.
-          $count = 0
-          $interval = 20
-          $maxSeconds = 540
-
-          if ($env:DEMO_EVENT -eq 'workflow_dispatch') {
-            # Manual runs honor the inputs; count=0 means run until the job timeout.
-            $maxSeconds = 0
-            $parsed = 0
-            if ([int]::TryParse($env:DEMO_COUNT, [ref]$parsed)) { $count = $parsed }
-            if ([int]::TryParse($env:DEMO_INTERVAL, [ref]$parsed)) { $interval = $parsed }
-          }
-
-          Write-Host "Demo simulator starting (count=$count, interval=$interval, maxSeconds=$maxSeconds)."
-          ./scripts/simulate-thingspeak.ps1 -Count $count -IntervalSeconds $interval -MaxSeconds $maxSeconds
+        uses: ./.github/actions/send-demo-readings
+        with:
+          write_api_key: ${{ secrets.THINGSPEAK_WRITE_API_KEY }}
+          count: ${{ inputs.count }}
+          interval_seconds: ${{ inputs.interval_seconds }}
+          max_seconds: "0"
