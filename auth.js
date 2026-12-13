@@ -71,9 +71,17 @@
     try {
       snapshot = await db.collection(collectionName).doc(email).get();
     } catch (error) {
-      const wrapped = new Error(
-        "Could not verify access. Check your connection and that the Firestore allowlist rules are deployed."
-      );
+      const causeCode = error && error.code;
+      let message =
+        "Could not verify access. Check your connection and that the Firestore allowlist rules are deployed.";
+      if (causeCode === "unavailable" || /offline/i.test((error && error.message) || "")) {
+        message =
+          "Could not reach Firestore. Create the Firestore database in the Firebase console, then reload this page.";
+      } else if (causeCode === "permission-denied") {
+        message =
+          "Firestore denied the access check. Publish the rules from firestore.rules in the Firebase console.";
+      }
+      const wrapped = new Error(message);
       wrapped.code = "wm/allowlist-check-failed";
       wrapped.cause = error;
       throw wrapped;

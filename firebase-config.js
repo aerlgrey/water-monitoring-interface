@@ -9,12 +9,13 @@
 // Firebase console -> Project settings -> Your apps -> SDK setup and configuration.
 
 window.FIREBASE_CONFIG = {
-  apiKey: "PASTE_API_KEY",
-  authDomain: "PASTE_PROJECT_ID.firebaseapp.com",
-  projectId: "PASTE_PROJECT_ID",
-  storageBucket: "PASTE_PROJECT_ID.appspot.com",
-  messagingSenderId: "PASTE_SENDER_ID",
-  appId: "PASTE_APP_ID",
+  apiKey: "AIzaSyDCFMkRP8XztQPo_TFszSgXzLg8eKsVCJY",
+  authDomain: "water-monitoring-dashboa-f7a67.firebaseapp.com",
+  projectId: "water-monitoring-dashboa-f7a67",
+  storageBucket: "water-monitoring-dashboa-f7a67.firebasestorage.app",
+  messagingSenderId: "252295225174",
+  appId: "1:252295225174:web:561e34ab50ae133b1a40f7",
+  measurementId: "G-EN2E3PNDLX",
 };
 
 // Firestore collection used as the access allowlist.

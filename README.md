@@ -49,6 +49,14 @@ The site uses Firebase Authentication with a Firestore allowlist.
 6. Publish `firestore.rules`: paste it into **Firestore Database → Rules**, or run
    `firebase deploy --only firestore:rules` after `firebase use --add`.
 
+**This repo’s project:** `water-monitoring-dashboa-f7a67`. The Pages host is `aerlgrey.github.io`, so that domain must be authorized. The login page shows “Could not reach Firestore” until the Firestore database exists; create it before deploying.
+
+Useful console links:
+- Auth users: <https://console.firebase.google.com/project/water-monitoring-dashboa-f7a67/authentication/users>
+- Auth settings (authorized domains): <https://console.firebase.google.com/project/water-monitoring-dashboa-f7a67/authentication/settings>
+- Firestore data: <https://console.firebase.google.com/project/water-monitoring-dashboa-f7a67/firestore/databases/-default-/data>
+- Firestore rules: <https://console.firebase.google.com/project/water-monitoring-dashboa-f7a67/firestore/databases/-default-/rules>
+
 ### 2. Add allowed users
 Create documents in the `allowed_users` collection:
 
