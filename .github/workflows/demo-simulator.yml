@@ -19,7 +19,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: demo-simulator
+  group: demo-simulator-manual
   cancel-in-progress: false
 
 jobs:
