@@ -1,7 +1,8 @@
 param(
   [string]$WriteApiKey = $env:THINGSPEAK_WRITE_API_KEY,
   [int]$IntervalSeconds = 20,
-  [int]$Count = 0
+  [int]$Count = 0,
+  [int]$MaxSeconds = 0
 )
 
 # Simulates a moving water-monitoring device by posting random sensor readings + GPS
@@ -14,10 +15,11 @@ param(
 # Or pass the key directly:
 #   .\scripts\simulate-thingspeak.ps1 -WriteApiKey "YOUR_WRITE_API_KEY" -IntervalSeconds 20
 #
-# Count = 0 means run forever (Ctrl+C to stop).
+# Count = 0 means run until stopped (Ctrl+C).
+# MaxSeconds = 0 means no time limit; otherwise stop after that many seconds.
 
 if ([string]::IsNullOrWhiteSpace($WriteApiKey)) {
-  Write-Error "Missing Write API key. Set THINGSPEAK_WRITE_API_KEY or pass -WriteApiKey."
+  Write-Error "Missing Write API key. Set THINGSPEAK_WRITE_API_KEY or pass -WriteApiKey. In GitHub Actions, add the repository secret THINGSPEAK_WRITE_API_KEY."
   exit 1
 }
 
@@ -33,6 +35,8 @@ $lat = 5.4141
 $lng = 100.3288
 
 $sent = 0
+$ok = 0
+$started = Get-Date
 Write-Host "Starting ThingSpeak simulator (interval: $IntervalSeconds s). Press Ctrl+C to stop."
 
 while ($true) {
@@ -64,6 +68,7 @@ while ($true) {
     $result = Invoke-RestMethod -Uri $uri -Method Get
     $timestamp = Get-Date -Format "yyyy-MM-dd HH:mm:ss"
     if ([int]$result -gt 0) {
+      $ok++
       Write-Host "[$timestamp] OK entry=$result ph=$($query.field1) turb=$($query.field2) temp=$($query.field3) tds=$($query.field4) lat=$($query.field5) lng=$($query.field6)"
     } else {
       Write-Warning "[$timestamp] ThingSpeak returned 0 (not saved). Common causes: wrong write key, rate limit (<15s), or channel not accepting updates."
@@ -90,10 +95,19 @@ while ($true) {
   }
 
   $sent++
-  if ($Count -gt 0 -and $sent -ge $Count) {
+  $countReached = $Count -gt 0 -and $sent -ge $Count
+  $timeReached = $MaxSeconds -gt 0 -and ((Get-Date) - $started).TotalSeconds -ge $MaxSeconds
+  if ($countReached -or $timeReached) {
     Write-Host "Done. Sent $sent updates."
     break
   }
 
   Start-Sleep -Seconds $IntervalSeconds
 }
+
+if ($sent -gt 0 -and $ok -eq 0) {
+  Write-Error "ThingSpeak rejected every update ($sent attempted). Check the write key, the channel, and the 15-second rate limit."
+  exit 1
+}
+
+Write-Host "Finished. Sent $sent updates, $ok accepted."

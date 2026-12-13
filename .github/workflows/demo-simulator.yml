@@ -14,7 +14,7 @@ on:
         default: "20"
         type: string
   schedule:
-    # Best-effort schedule (GitHub cron can be delayed). Sends a small burst when enabled.
+    # Best-effort schedule (GitHub cron can be delayed). Each run streams readings for ~9 minutes.
     - cron: "*/10 * * * *"
 
 permissions:
@@ -38,16 +38,27 @@ jobs:
         shell: pwsh
         env:
           THINGSPEAK_WRITE_API_KEY: ${{ secrets.THINGSPEAK_WRITE_API_KEY }}
+          DEMO_EVENT: ${{ github.event_name }}
+          DEMO_COUNT: ${{ inputs.count }}
+          DEMO_INTERVAL: ${{ inputs.interval_seconds }}
         run: |
-          $count = 6
-          $interval = 20
-
-          if ('${{ github.event_name }}' -eq 'workflow_dispatch') {
-            $countInput = '${{ inputs.count }}'
-            $intervalInput = '${{ inputs.interval_seconds }}'
-            if (-not [string]::IsNullOrWhiteSpace($countInput)) { $count = [int]$countInput }
-            if (-not [string]::IsNullOrWhiteSpace($intervalInput)) { $interval = [int]$intervalInput }
+          if ([string]::IsNullOrWhiteSpace($env:THINGSPEAK_WRITE_API_KEY)) {
+            Write-Error "Repository secret THINGSPEAK_WRITE_API_KEY is not set. Add it under Settings > Secrets and variables > Actions > New repository secret."
+            exit 1
           }
 
-          Write-Host "Demo simulator starting (count=$count, interval=$interval)."
-          ./scripts/simulate-thingspeak.ps1 -Count $count -IntervalSeconds $interval
+          # Scheduled runs: stream for ~9 minutes so the dashboard stays live between cron ticks.
+          $count = 0
+          $interval = 20
+          $maxSeconds = 540
+
+          if ($env:DEMO_EVENT -eq 'workflow_dispatch') {
+            # Manual runs honor the inputs; count=0 means run until the job timeout.
+            $maxSeconds = 0
+            $parsed = 0
+            if ([int]::TryParse($env:DEMO_COUNT, [ref]$parsed)) { $count = $parsed }
+            if ([int]::TryParse($env:DEMO_INTERVAL, [ref]$parsed)) { $interval = $parsed }
+          }
+
+          Write-Host "Demo simulator starting (count=$count, interval=$interval, maxSeconds=$maxSeconds)."
+          ./scripts/simulate-thingspeak.ps1 -Count $count -IntervalSeconds $interval -MaxSeconds $maxSeconds

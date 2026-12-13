@@ -116,4 +116,11 @@ A demo data sender is available at `.github/workflows/demo-simulator.yml`. It po
 
 Notes:
 - Scheduled runs use GitHub cron and may be delayed; this is best for periodic demo data, not exact real-time streaming.
+- Each scheduled run streams readings for about 9 minutes (every 20s), so the 10-minute cron keeps the chart mostly continuous.
+- Manual runs honor `count` / `interval_seconds`; `count = 0` runs until the 15-minute job limit.
 - ThingSpeak accepts updates about every 15 seconds (free tier). The workflow/script enforces a 15s minimum.
+
+### Troubleshooting
+- **`Missing Write API key`:** the `THINGSPEAK_WRITE_API_KEY` secret is missing or empty. The repo used by Pages is `aerlgrey/water-monitoring-interface`; add the secret there (Settings > Secrets and variables > Actions).
+- **Scheduled runs show "skipped":** `DEMO_SIMULATOR_ENABLED` is missing or not exactly `true`.
+- **All updates rejected:** wrong/rotated write key, or the channel was deleted. The job fails with an explicit error.
