@@ -2,7 +2,12 @@ param(
   [string]$WriteApiKey = $env:THINGSPEAK_WRITE_API_KEY,
   [int]$IntervalSeconds = 20,
   [int]$Count = 0,
-  [int]$MaxSeconds = 0
+  [int]$MaxSeconds = 0,
+  # Optional: GitHub API URL of the workflow running this script. When the workflow
+  # is no longer active (switch turned off), the script stops after the current reading.
+  [string]$StopCheckUrl = '',
+  # Optional token used for the stop check (needs Actions read).
+  [string]$GitHubToken = ''
 )
 
 # Simulates a moving water-monitoring device by posting random sensor readings + GPS
@@ -34,12 +39,34 @@ $inv = [System.Globalization.CultureInfo]::InvariantCulture
 $lat = 5.4141
 $lng = 100.3288
 
+function Test-WorkflowStillActive {
+  if ([string]::IsNullOrWhiteSpace($StopCheckUrl)) { return $true }
+  $headers = @{ 'Accept' = 'application/vnd.github+json'; 'User-Agent' = 'demo-simulator' }
+  if (-not [string]::IsNullOrWhiteSpace($GitHubToken)) {
+    $headers['Authorization'] = "Bearer $GitHubToken"
+  }
+  try {
+    $state = (Invoke-RestMethod -Uri $StopCheckUrl -Headers $headers -TimeoutSec 15).state
+    if (-not [string]::IsNullOrWhiteSpace($state) -and $state -ne 'active') { return $false }
+    return $true
+  } catch {
+    # Fail open: a failed state check should not stop an active demo.
+    Write-Warning "Could not check workflow state ($($_.Exception.Message)); continuing."
+    return $true
+  }
+}
+
 $sent = 0
 $ok = 0
 $started = Get-Date
 Write-Host "Starting ThingSpeak simulator (interval: $IntervalSeconds s). Press Ctrl+C to stop."
 
 while ($true) {
+  if (-not (Test-WorkflowStillActive)) {
+    Write-Host "Workflow is no longer active (switch turned off). Stopping after $sent updates."
+    break
+  }
+
   $ph   = [math]::Round((Get-Random -Minimum 65 -Maximum 85) / 10, 2)    # 6.5 - 8.5
   $turb = [math]::Round((Get-Random -Minimum 5  -Maximum 40) / 10, 2)    # 0.5 - 4.0
   $temp = [math]::Round((Get-Random -Minimum 180 -Maximum 320) / 10, 1)  # 18.0 - 32.0 C

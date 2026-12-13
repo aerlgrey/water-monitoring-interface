@@ -118,8 +118,10 @@ Use the native workflow toggle — no variables to edit:
 - **Stop everything:** disable the scheduled workflow and do not run the manual one.
 
 Notes:
-- Scheduled runs use GitHub cron and may be delayed; this is best for periodic demo data, not exact real-time streaming.
-- While enabled, each run streams readings for about 9 minutes (every 20s) at 7, 17, 27, 37, 47 and 57 minutes past each hour, so the chart stays mostly continuous.
+- Scheduled runs use GitHub cron, which is best-effort and can be delayed or skipped, especially on new or quiet repositories.
+- To stay continuous despite that, each scheduled run streams for about **5 hours 40 minutes** (every 20s), and starts every 6 hours at :13 (`13 */6 * * *`).
+- **Turning the switch off stops data quickly:** the running job checks the workflow state every 20s and exits as soon as the workflow is disabled (it keeps its last reading).
+- **Want data right now?** Open **Demo simulator (scheduled)** > **Run workflow** to start a full-length stream immediately, or **Demo simulator** for a short batch.
 - Manual runs honor `count` / `interval_seconds`; `count = 0` runs until the 15-minute job limit.
 - Manual and scheduled runs share a concurrency group, so a manual run may wait for the current scheduled run to finish.
 - ThingSpeak accepts updates about every 15 seconds (free tier). The workflow/script enforces a 15s minimum.
@@ -127,5 +129,5 @@ Notes:
 
 ### Troubleshooting
 - **`Missing Write API key`:** the `THINGSPEAK_WRITE_API_KEY` secret is missing or empty. The repo used by Pages is `aerlgrey/water-monitoring-interface`; add the secret there (Settings > Secrets and variables > Actions).
-- **No scheduled runs:** the **Demo simulator (scheduled)** workflow is disabled (or was auto-disabled after inactivity).
+- **No scheduled runs:** the **Demo simulator (scheduled)** workflow is disabled (or was auto-disabled after inactivity). GitHub cron can also be delayed by up to an hour or more; use **Run workflow** on that workflow to start a run immediately.
 - **All updates rejected:** wrong/rotated write key, or the channel was deleted. The job fails with an explicit error.

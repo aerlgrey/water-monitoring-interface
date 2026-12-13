@@ -1,16 +1,21 @@
 name: Demo simulator (scheduled)
 
 # This is the on/off switch: Actions > "Demo simulator (scheduled)" > ⋯ > Disable workflow.
-# While enabled, it streams readings for ~9 minutes every 10 minutes.
+# While enabled, a run streams readings every 20s for ~5h40m, and the job stops itself
+# within one reading of the workflow being disabled. GitHub cron is best-effort and can
+# be delayed (especially on new/low-activity repos), so each run is made long enough to
+# bridge those gaps.
 on:
-  # Also dispatchable so the job body can be tested without waiting for cron.
+  # Also dispatchable, so a run can be started immediately without waiting for cron.
   workflow_dispatch:
-  # Odd minutes avoid the busy top-of-hour slot; changing this line also re-registers the schedule.
+  # Off-hour minute; editing this line re-registers the schedule.
   schedule:
-    - cron: "7,17,27,37,47,57 * * * *"
+    - cron: "13 */6 * * *"
 
 permissions:
   contents: read
+  # Needed for the stop check: the job exits when this workflow is disabled.
+  actions: read
 
 concurrency:
   group: demo-simulator
@@ -19,7 +24,8 @@ concurrency:
 jobs:
   simulate:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # GitHub's hard limit is 6h per job; leave headroom for setup/teardown.
+    timeout-minutes: 350
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -30,4 +36,6 @@ jobs:
           write_api_key: ${{ secrets.THINGSPEAK_WRITE_API_KEY }}
           count: "0"
           interval_seconds: "20"
-          max_seconds: "540"
+          max_seconds: "20400"
+          stop_check_url: https://api.github.com/repos/${{ github.repository }}/actions/workflows/demo-simulator-schedule.yml
+          github_token: ${{ github.token }}

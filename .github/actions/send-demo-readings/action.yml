@@ -17,6 +17,14 @@ inputs:
     description: Stop after this many seconds (0 = no limit).
     required: false
     default: "0"
+  stop_check_url:
+    description: Optional GitHub API URL of the running workflow. Streaming stops once the workflow is no longer active (switch off).
+    required: false
+    default: ""
+  github_token:
+    description: Optional token for the stop check (needs Actions read permission).
+    required: false
+    default: ""
 
 runs:
   using: composite
@@ -28,6 +36,8 @@ runs:
         DEMO_COUNT: ${{ inputs.count }}
         DEMO_INTERVAL: ${{ inputs.interval_seconds }}
         DEMO_MAX_SECONDS: ${{ inputs.max_seconds }}
+        DEMO_STOP_CHECK_URL: ${{ inputs.stop_check_url }}
+        DEMO_GITHUB_TOKEN: ${{ inputs.github_token }}
       run: |
         if ([string]::IsNullOrWhiteSpace($env:THINGSPEAK_WRITE_API_KEY)) {
           Write-Error "Repository secret THINGSPEAK_WRITE_API_KEY is not set. Add it under Settings > Secrets and variables > Actions > New repository secret."
@@ -43,4 +53,4 @@ runs:
         if ([int]::TryParse($env:DEMO_MAX_SECONDS, [ref]$parsed)) { $maxSeconds = $parsed }
 
         Write-Host "Demo simulator starting (count=$count, interval=$interval, maxSeconds=$maxSeconds)."
-        ./scripts/simulate-thingspeak.ps1 -Count $count -IntervalSeconds $interval -MaxSeconds $maxSeconds
+        ./scripts/simulate-thingspeak.ps1 -Count $count -IntervalSeconds $interval -MaxSeconds $maxSeconds -StopCheckUrl $env:DEMO_STOP_CHECK_URL -GitHubToken $env:DEMO_GITHUB_TOKEN
