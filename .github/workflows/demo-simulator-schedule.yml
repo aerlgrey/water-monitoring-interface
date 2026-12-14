@@ -45,7 +45,9 @@ jobs:
           github_token: ${{ github.token }}
 
       - name: Queue the next stream while the switch is on
-        if: success()
+        # Run even if the stream step was cancelled (e.g. GitHub job timeout) so a timeout
+        # doesn't break the chain. The script exits cleanly (success) on normal disable.
+        if: always()
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
