@@ -38,38 +38,17 @@
         <div class="card history-controls">
           <div class="history-controls-grid">
             <div class="field">
-              <label for="history-metric">Metric</label>
-              <select id="history-metric">
-                <option value="all" selected>All metrics</option>
-                <option value="ph">pH</option>
-                <option value="turbidity">Turbidity</option>
-                <option value="temperature">Temperature</option>
-                <option value="tds">TDS</option>
-              </select>
-            </div>
-            <div class="field">
               <label for="history-range">Time range</label>
               <select id="history-range">
+                <option value="1">Last 1 hour</option>
                 <option value="6">Last 6 hours</option>
                 <option value="12">Last 12 hours</option>
                 <option value="24" selected>Last 24 hours</option>
                 <option value="48">Last 48 hours</option>
               </select>
             </div>
-            <div class="field">
-              <label for="history-chart">Chart type</label>
-              <select id="history-chart">
-                <option value="line" selected>Line</option>
-                <option value="area">Area</option>
-                <option value="bar">Bar</option>
-              </select>
-            </div>
-            <div class="field history-actions-field">
-              <label class="label-spacer" aria-hidden="true">Action</label>
-              <button type="button" id="history-generate" class="button">Generate chart</button>
-            </div>
           </div>
-          <p class="muted settings-hint">Data source: ThingSpeak feed history. Up to 48 hours is loaded and filtered locally by the selected range. Use “All metrics” to compare every sensor for the same time range.</p>
+          <p class="muted settings-hint">Data source: ThingSpeak feed history (last 48h, filtered locally). Charts show a smoothed trend with a min–max spread band (bucketed for readability); hover for details. Use <strong>Maximize</strong> to enlarge a chart.</p>
         </div>
 
                 <article class="card history-stats-card history-summary-bar">
