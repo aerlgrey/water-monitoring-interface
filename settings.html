@@ -29,71 +29,157 @@
         <div class="section-header">
           <p class="eyebrow">Configuration</p>
           <h2>Health thresholds</h2>
-          <p>Set the ranges used to classify sensor readings as Good, Warning, or Poor. Changes are saved in this browser and applied to the dashboard.</p>
+          <p>Set the ranges used to classify sensor readings as Good, Warning, or Poor. The preview band updates as you type. Changes are saved in this browser and applied to the dashboard.</p>
           <p id="settings-message" class="form-message" role="status" aria-live="polite"></p>
         </div>
 
         <form id="thresholds-form" class="settings-form" novalidate>
+          <div class="card settings-preset-bar">
+            <div class="field">
+              <label for="preset-select">Preset</label>
+              <select id="preset-select">
+                <option value="custom">Custom</option>
+                <option value="default">Default (general)</option>
+                <option value="drinking">Drinking water (WHO-inspired)</option>
+                <option value="aquarium">Aquarium (freshwater tropical)</option>
+                <option value="aquaculture">Aquaculture (tilapia/catfish)</option>
+                <option value="river">River / surface water</option>
+              </select>
+            </div>
+            <p class="muted settings-preset-note">Presets are starting points only. Confirm values for your water source and use case. Editing any value switches to Custom.</p>
+          </div>
+
           <div class="settings-grid">
-            <article class="card settings-card">
+            <!-- pH -->
+            <article class="card settings-card" data-metric="ph">
               <div class="settings-card-head">
                 <div>
                   <h3>pH</h3>
-                  <p class="muted">Range-based metric</p>
+                  <p class="muted">Range-based (0&ndash;14)</p>
                 </div>
                 <span class="status-badge status-unknown">pH</span>
               </div>
-              <div class="settings-fields">
-                <div class="field">
-                  <label for="ph-good-min">Good min</label>
-                  <input id="ph-good-min" name="ph-good-min" type="number" step="0.1" inputmode="decimal">
+
+              <div class="threshold-band" id="band-ph">
+                <div class="threshold-band-labels"><span>0</span><span>Acidic &larr; &rarr; Alkaline</span><span>14</span></div>
+                <div class="threshold-band-track" id="band-ph-track">
+                  <div class="threshold-band-seg seg-poor" id="band-ph-poor-left"></div>
+                  <div class="threshold-band-seg seg-warn" id="band-ph-warn-left"></div>
+                  <div class="threshold-band-seg seg-good" id="band-ph-good"></div>
+                  <div class="threshold-band-seg seg-warn" id="band-ph-warn-right"></div>
+                  <div class="threshold-band-seg seg-poor" id="band-ph-poor-right"></div>
+                  <button type="button" class="threshold-handle handle-warn" id="handle-ph-warnMin" data-metric="ph" data-key="warnMin" aria-label="pH warning minimum"></button>
+                  <button type="button" class="threshold-handle handle-good" id="handle-ph-goodMin" data-metric="ph" data-key="goodMin" aria-label="pH good minimum"></button>
+                  <button type="button" class="threshold-handle handle-good" id="handle-ph-goodMax" data-metric="ph" data-key="goodMax" aria-label="pH good maximum"></button>
+                  <button type="button" class="threshold-handle handle-warn" id="handle-ph-warnMax" data-metric="ph" data-key="warnMax" aria-label="pH warning maximum"></button>
                 </div>
-                <div class="field">
-                  <label for="ph-good-max">Good max</label>
-                  <input id="ph-good-max" name="ph-good-max" type="number" step="0.1" inputmode="decimal">
-                </div>
-                <div class="field">
-                  <label for="ph-warn-min">Warning min</label>
-                  <input id="ph-warn-min" name="ph-warn-min" type="number" step="0.1" inputmode="decimal">
-                </div>
-                <div class="field">
-                  <label for="ph-warn-max">Warning max</label>
-                  <input id="ph-warn-max" name="ph-warn-max" type="number" step="0.1" inputmode="decimal">
+                <div class="threshold-band-values" id="band-ph-values">
+                  <span class="val-poor">Poor</span>
+                  <span class="val-warn" id="band-ph-v-warnMin">6.0</span>
+                  <span class="val-good" id="band-ph-v-goodMin">6.5</span>
+                  <span class="val-good" id="band-ph-v-goodMax">8.5</span>
+                  <span class="val-warn" id="band-ph-v-warnMax">9.0</span>
+                  <span class="val-poor">Poor</span>
                 </div>
               </div>
-              <p class="muted settings-hint">Warning range must include the good range. Values outside warning are marked Poor.</p>
+
+              <div class="settings-zones">
+                <div class="settings-zone-row">
+                  <p class="zone-label"><strong class="zone-good">Good</strong> when pH is between</p>
+                  <div class="field">
+                    <label for="ph-good-min">Good min</label>
+                    <input id="ph-good-min" name="ph-good-min" type="number" step="0.1" min="0" max="14" inputmode="decimal">
+                    <p class="field-error" id="err-ph-goodMin" aria-live="polite"></p>
+                  </div>
+                  <div class="field">
+                    <label for="ph-good-max">Good max</label>
+                    <input id="ph-good-max" name="ph-good-max" type="number" step="0.1" min="0" max="14" inputmode="decimal">
+                    <p class="field-error" id="err-ph-goodMax" aria-live="polite"></p>
+                  </div>
+                </div>
+                <div class="settings-zone-row">
+                  <p class="zone-label"><strong class="zone-warn">Warning</strong> down to / up to (outside this is <strong class="zone-poor">Poor</strong>)</p>
+                  <div class="field">
+                    <label for="ph-warn-min">Warning min</label>
+                    <input id="ph-warn-min" name="ph-warn-min" type="number" step="0.1" min="0" max="14" inputmode="decimal">
+                    <p class="field-error" id="err-ph-warnMin" aria-live="polite"></p>
+                  </div>
+                  <div class="field">
+                    <label for="ph-warn-max">Warning max</label>
+                    <input id="ph-warn-max" name="ph-warn-max" type="number" step="0.1" min="0" max="14" inputmode="decimal">
+                    <p class="field-error" id="err-ph-warnMax" aria-live="polite"></p>
+                  </div>
+                </div>
+              </div>
+              <p class="muted settings-hint">Drag handles or type values. Warning range must include the Good range.</p>
             </article>
 
-            <article class="card settings-card">
+            <!-- Temperature -->
+            <article class="card settings-card" data-metric="temperature">
               <div class="settings-card-head">
                 <div>
                   <h3>Temperature</h3>
-                  <p class="muted">Range-based metric (&deg;C)</p>
+                  <p class="muted">Range-based (&deg;C)</p>
                 </div>
                 <span class="status-badge status-unknown">&deg;C</span>
               </div>
-              <div class="settings-fields">
-                <div class="field">
-                  <label for="temp-good-min">Good min (&deg;C)</label>
-                  <input id="temp-good-min" name="temp-good-min" type="number" step="0.1" inputmode="decimal">
+
+              <div class="threshold-band" id="band-temperature">
+                <div class="threshold-band-labels"><span>0&deg;C</span><span>Cold &larr; &rarr; Hot</span><span>50&deg;C</span></div>
+                <div class="threshold-band-track" id="band-temperature-track">
+                  <div class="threshold-band-seg seg-poor" id="band-temperature-poor-left"></div>
+                  <div class="threshold-band-seg seg-warn" id="band-temperature-warn-left"></div>
+                  <div class="threshold-band-seg seg-good" id="band-temperature-good"></div>
+                  <div class="threshold-band-seg seg-warn" id="band-temperature-warn-right"></div>
+                  <div class="threshold-band-seg seg-poor" id="band-temperature-poor-right"></div>
+                  <button type="button" class="threshold-handle handle-warn" id="handle-temperature-warnMin" data-metric="temperature" data-key="warnMin" aria-label="Temperature warning minimum"></button>
+                  <button type="button" class="threshold-handle handle-good" id="handle-temperature-goodMin" data-metric="temperature" data-key="goodMin" aria-label="Temperature good minimum"></button>
+                  <button type="button" class="threshold-handle handle-good" id="handle-temperature-goodMax" data-metric="temperature" data-key="goodMax" aria-label="Temperature good maximum"></button>
+                  <button type="button" class="threshold-handle handle-warn" id="handle-temperature-warnMax" data-metric="temperature" data-key="warnMax" aria-label="Temperature warning maximum"></button>
                 </div>
-                <div class="field">
-                  <label for="temp-good-max">Good max (&deg;C)</label>
-                  <input id="temp-good-max" name="temp-good-max" type="number" step="0.1" inputmode="decimal">
-                </div>
-                <div class="field">
-                  <label for="temp-warn-min">Warning min (&deg;C)</label>
-                  <input id="temp-warn-min" name="temp-warn-min" type="number" step="0.1" inputmode="decimal">
-                </div>
-                <div class="field">
-                  <label for="temp-warn-max">Warning max (&deg;C)</label>
-                  <input id="temp-warn-max" name="temp-warn-max" type="number" step="0.1" inputmode="decimal">
+                <div class="threshold-band-values" id="band-temperature-values">
+                  <span class="val-poor">Poor</span>
+                  <span class="val-warn" id="band-temperature-v-warnMin">10</span>
+                  <span class="val-good" id="band-temperature-v-goodMin">15</span>
+                  <span class="val-good" id="band-temperature-v-goodMax">30</span>
+                  <span class="val-warn" id="band-temperature-v-warnMax">35</span>
+                  <span class="val-poor">Poor</span>
                 </div>
               </div>
-              <p class="muted settings-hint">Use a range that fits your water context (e.g. habitat, process, or storage).</p>
+
+              <div class="settings-zones">
+                <div class="settings-zone-row">
+                  <p class="zone-label"><strong class="zone-good">Good</strong> when temperature is between</p>
+                  <div class="field">
+                    <label for="temp-good-min">Good min (&deg;C)</label>
+                    <input id="temp-good-min" name="temp-good-min" type="number" step="0.5" min="0" max="50" inputmode="decimal">
+                    <p class="field-error" id="err-temperature-goodMin" aria-live="polite"></p>
+                  </div>
+                  <div class="field">
+                    <label for="temp-good-max">Good max (&deg;C)</label>
+                    <input id="temp-good-max" name="temp-good-max" type="number" step="0.5" min="0" max="50" inputmode="decimal">
+                    <p class="field-error" id="err-temperature-goodMax" aria-live="polite"></p>
+                  </div>
+                </div>
+                <div class="settings-zone-row">
+                  <p class="zone-label"><strong class="zone-warn">Warning</strong> down to / up to (outside this is <strong class="zone-poor">Poor</strong>)</p>
+                  <div class="field">
+                    <label for="temp-warn-min">Warning min (&deg;C)</label>
+                    <input id="temp-warn-min" name="temp-warn-min" type="number" step="0.5" min="0" max="50" inputmode="decimal">
+                    <p class="field-error" id="err-temperature-warnMin" aria-live="polite"></p>
+                  </div>
+                  <div class="field">
+                    <label for="temp-warn-max">Warning max (&deg;C)</label>
+                    <input id="temp-warn-max" name="temp-warn-max" type="number" step="0.5" min="0" max="50" inputmode="decimal">
+                    <p class="field-error" id="err-temperature-warnMax" aria-live="polite"></p>
+                  </div>
+                </div>
+              </div>
+              <p class="muted settings-hint">Set a range that fits your water context (habitat, process, storage).</p>
             </article>
 
-            <article class="card settings-card">
+            <!-- Turbidity -->
+            <article class="card settings-card" data-metric="turbidity">
               <div class="settings-card-head">
                 <div>
                   <h3>Turbidity</h3>
@@ -101,20 +187,48 @@
                 </div>
                 <span class="status-badge status-unknown">NTU</span>
               </div>
-              <div class="settings-fields">
-                <div class="field">
-                  <label for="turb-good-max">Good max (NTU)</label>
-                  <input id="turb-good-max" name="turb-good-max" type="number" step="0.1" min="0" inputmode="decimal">
+
+              <div class="threshold-band" id="band-turbidity">
+                <div class="threshold-band-labels"><span>0</span><span>Clear &larr; &rarr; Cloudy</span><span id="band-turbidity-scale-max">50 NTU</span></div>
+                <div class="threshold-band-track" id="band-turbidity-track">
+                  <div class="threshold-band-seg seg-good" id="band-turbidity-good"></div>
+                  <div class="threshold-band-seg seg-warn" id="band-turbidity-warn"></div>
+                  <div class="threshold-band-seg seg-poor" id="band-turbidity-poor"></div>
+                  <button type="button" class="threshold-handle handle-good" id="handle-turbidity-goodMax" data-metric="turbidity" data-key="goodMax" aria-label="Turbidity good maximum"></button>
+                  <button type="button" class="threshold-handle handle-warn" id="handle-turbidity-warnMax" data-metric="turbidity" data-key="warnMax" aria-label="Turbidity warning maximum"></button>
                 </div>
-                <div class="field">
-                  <label for="turb-warn-max">Warning max (NTU)</label>
-                  <input id="turb-warn-max" name="turb-warn-max" type="number" step="0.1" min="0" inputmode="decimal">
+                <div class="threshold-band-values" id="band-turbidity-values">
+                  <span class="val-good" id="band-turbidity-v-goodMax">Good &le; 5</span>
+                  <span class="val-warn" id="band-turbidity-v-warnMax">Warning &le; 25</span>
+                  <span class="val-poor">Poor above</span>
                 </div>
               </div>
-              <p class="muted settings-hint">Values at or below Good max are Good. Above Warning max are Poor.</p>
+
+              <div class="settings-zones">
+                <div class="settings-zone-row">
+                  <p class="zone-label"><strong class="zone-good">Good</strong> when turbidity is at or below</p>
+                  <div class="field">
+                    <label for="turb-good-max">Good max (NTU)</label>
+                    <input id="turb-good-max" name="turb-good-max" type="number" step="0.1" min="0" inputmode="decimal">
+                    <p class="field-error" id="err-turbidity-goodMax" aria-live="polite"></p>
+                  </div>
+                  <div class="field" aria-hidden="true" style="visibility:hidden"></div>
+                </div>
+                <div class="settings-zone-row">
+                  <p class="zone-label"><strong class="zone-warn">Warning</strong> up to (above this is <strong class="zone-poor">Poor</strong>)</p>
+                  <div class="field">
+                    <label for="turb-warn-max">Warning max (NTU)</label>
+                    <input id="turb-warn-max" name="turb-warn-max" type="number" step="0.1" min="0" inputmode="decimal">
+                    <p class="field-error" id="err-turbidity-warnMax" aria-live="polite"></p>
+                  </div>
+                  <div class="field" aria-hidden="true" style="visibility:hidden"></div>
+                </div>
+              </div>
+              <p class="muted settings-hint">Lower values mean clearer water.</p>
             </article>
 
-            <article class="card settings-card">
+            <!-- TDS -->
+            <article class="card settings-card" data-metric="tds">
               <div class="settings-card-head">
                 <div>
                   <h3>TDS</h3>
@@ -122,14 +236,41 @@
                 </div>
                 <span class="status-badge status-unknown">ppm</span>
               </div>
-              <div class="settings-fields">
-                <div class="field">
-                  <label for="tds-good-max">Good max (ppm)</label>
-                  <input id="tds-good-max" name="tds-good-max" type="number" step="1" min="0" inputmode="numeric">
+
+              <div class="threshold-band" id="band-tds">
+                <div class="threshold-band-labels"><span>0</span><span>Low &larr; &rarr; High dissolved solids</span><span id="band-tds-scale-max">1000 ppm</span></div>
+                <div class="threshold-band-track" id="band-tds-track">
+                  <div class="threshold-band-seg seg-good" id="band-tds-good"></div>
+                  <div class="threshold-band-seg seg-warn" id="band-tds-warn"></div>
+                  <div class="threshold-band-seg seg-poor" id="band-tds-poor"></div>
+                  <button type="button" class="threshold-handle handle-good" id="handle-tds-goodMax" data-metric="tds" data-key="goodMax" aria-label="TDS good maximum"></button>
+                  <button type="button" class="threshold-handle handle-warn" id="handle-tds-warnMax" data-metric="tds" data-key="warnMax" aria-label="TDS warning maximum"></button>
                 </div>
-                <div class="field">
-                  <label for="tds-warn-max">Warning max (ppm)</label>
-                  <input id="tds-warn-max" name="tds-warn-max" type="number" step="1" min="0" inputmode="numeric">
+                <div class="threshold-band-values" id="band-tds-values">
+                  <span class="val-good" id="band-tds-v-goodMax">Good &le; 300</span>
+                  <span class="val-warn" id="band-tds-v-warnMax">Warning &le; 600</span>
+                  <span class="val-poor">Poor above</span>
+                </div>
+              </div>
+
+              <div class="settings-zones">
+                <div class="settings-zone-row">
+                  <p class="zone-label"><strong class="zone-good">Good</strong> when TDS is at or below</p>
+                  <div class="field">
+                    <label for="tds-good-max">Good max (ppm)</label>
+                    <input id="tds-good-max" name="tds-good-max" type="number" step="10" min="0" inputmode="numeric">
+                    <p class="field-error" id="err-tds-goodMax" aria-live="polite"></p>
+                  </div>
+                  <div class="field" aria-hidden="true" style="visibility:hidden"></div>
+                </div>
+                <div class="settings-zone-row">
+                  <p class="zone-label"><strong class="zone-warn">Warning</strong> up to (above this is <strong class="zone-poor">Poor</strong>)</p>
+                  <div class="field">
+                    <label for="tds-warn-max">Warning max (ppm)</label>
+                    <input id="tds-warn-max" name="tds-warn-max" type="number" step="10" min="0" inputmode="numeric">
+                    <p class="field-error" id="err-tds-warnMax" aria-live="polite"></p>
+                  </div>
+                  <div class="field" aria-hidden="true" style="visibility:hidden"></div>
                 </div>
               </div>
               <p class="muted settings-hint">Set limits based on your expected water source and use case.</p>
@@ -140,6 +281,7 @@
             <div class="settings-actions-left">
               <button type="submit" class="button">Save thresholds</button>
               <button type="button" id="reset-thresholds" class="button button-secondary">Reset to defaults</button>
+              <span id="settings-saved-toast" class="settings-saved-toast" role="status" aria-live="polite">Saved</span>
             </div>
             <a class="button button-secondary settings-back-link" href="./index.html">Back to dashboard</a>
           </div>
