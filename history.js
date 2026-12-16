@@ -184,14 +184,12 @@
     return rows;
   }
 
-  function fmtTime(d, hours) {
-    if (hours >= 24) {
-      return d.toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
-    }
-    return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-  }
+  function pad2(n) { return String(n).padStart(2, "0"); }
   function fmtDateTime(d) {
-    return d.toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+    return pad2(d.getDate()) + "/" + pad2(d.getMonth() + 1) + ", " + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+  }
+  function fmtTime(d, hours) {
+    return fmtDateTime(d);
   }
   function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[c]));

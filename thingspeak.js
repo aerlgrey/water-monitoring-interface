@@ -347,7 +347,10 @@ async function refreshMetrics() {
     };
     updateHealthSummary(values);
 
-    const updated = data.created_at ? new Date(data.created_at).toLocaleString() : "just now";
+    function fmtDateTime(d) {
+      return String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0") + ", " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+    }
+    const updated = data.created_at ? fmtDateTime(new Date(data.created_at)) : "just now";
     setStatus("Last updated: " + updated + " (ThingSpeak)");
     setLastSync(updated);
 
